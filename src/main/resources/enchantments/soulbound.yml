@@ -1,0 +1,28 @@
+schema-version: 1
+id: burenchant:soulbound
+
+display:
+  name: "<light_purple>Soulbound"
+  description:
+    - "<gray>Keep this item when you die."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: MYTHIC
+  category: SPECIAL
+  priority: 0
+
+targets:
+  groups: [ALL_DAMAGEABLE_ITEMS]
+
+activation:
+  trigger: item_death_drop
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: keep_item

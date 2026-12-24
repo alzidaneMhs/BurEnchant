@@ -1,0 +1,37 @@
+schema-version: 1
+id: burenchant:soul_reaper
+
+display:
+  name: "<dark_purple>Soul Reaper"
+  description:
+    - "<gray>Killing mobs collects souls and heals you."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: EPIC
+  category: COMBAT
+  priority: 0
+
+targets:
+  groups: [SWORDS]
+
+activation:
+  trigger: entity_kill
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: target_is_mob
+
+effects:
+  - type: soul_collection
+    counter: souls
+    amount: 1
+    cap: 100
+  - type: heal
+    amount: {base: 1, per-level: 1}

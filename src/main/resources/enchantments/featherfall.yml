@@ -1,0 +1,29 @@
+schema-version: 1
+id: burenchant:featherfall
+
+display:
+  name: "<green>Featherfall"
+  description:
+    - "<gray>Take less fall damage."
+
+settings:
+  enabled: true
+  max-level: 4
+  rarity: UNCOMMON
+  category: MOVEMENT
+  priority: 0
+
+targets:
+  groups: [BOOTS]
+
+activation:
+  trigger: player_fall
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: damage_multiplier
+    multiplier: {base: 0.85, per-level: -0.15}

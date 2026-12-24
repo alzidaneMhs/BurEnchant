@@ -1,0 +1,28 @@
+schema-version: 1
+id: burenchant:telekinesis
+
+display:
+  name: "<blue>Telekinesis"
+  description:
+    - "<gray>Drops go straight into your inventory."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: RARE
+  category: MINING
+  priority: -100
+
+targets:
+  groups: [TOOLS]
+
+activation:
+  trigger: block_drops
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: true
+
+effects:
+  - type: telekinesis

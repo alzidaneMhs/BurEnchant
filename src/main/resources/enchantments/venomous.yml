@@ -1,0 +1,29 @@
+schema-version: 1
+id: burenchant:venomous
+
+display:
+  name: "<blue>Venomous"
+  description:
+    - "<gray>Chance to poison enemies."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: RARE
+  category: COMBAT
+  priority: 0
+
+targets:
+  groups: [SWORDS]
+
+activation:
+  trigger: player_attack
+  chance: {base: 15, per-level: 5}
+  cooldown:
+    duration-ticks: 80
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: poison
+    duration-ticks: {base: 60, per-level: 20}

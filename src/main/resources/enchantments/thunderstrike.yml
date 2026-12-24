@@ -1,0 +1,34 @@
+schema-version: 1
+id: burenchant:thunderstrike
+
+display:
+  name: "<gold>Thunderstrike"
+  description:
+    - "<gray>Chance to call lightning on your enemy."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: LEGENDARY
+  category: COMBAT
+  priority: 0
+
+targets:
+  groups: [SWORDS, AXES]
+
+activation:
+  trigger: player_attack
+  chance: {base: 8, per-level: 4}
+  cooldown:
+    duration-ticks: 100
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: bonus_damage
+    amount: {base: 2, per-level: 1}
+  - type: lightning_strike
+    visual-only: true
+
+conflicts:
+  - burenchant:chain_lightning

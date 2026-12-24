@@ -1,0 +1,35 @@
+schema-version: 1
+id: burenchant:chain_lightning
+
+display:
+  name: "<light_purple>Chain Lightning"
+  description:
+    - "<gray>Chance for lightning to jump to nearby monsters."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: MYTHIC
+  category: SPECIAL
+  priority: 0
+
+targets:
+  groups: [SWORDS]
+
+activation:
+  trigger: player_attack
+  chance: {base: 10, per-level: 5}
+  cooldown:
+    duration-ticks: 100
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: chain_lightning
+    damage: {base: 2, per-level: 1}
+    radius: 5
+    max-targets: {base: 2, per-level: 1}
+    affect-players: false
+
+conflicts:
+  - burenchant:thunderstrike

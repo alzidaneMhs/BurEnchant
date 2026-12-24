@@ -1,0 +1,29 @@
+schema-version: 1
+id: burenchant:guardian
+
+display:
+  name: "<blue>Guardian"
+  description:
+    - "<gray>Chance to take less damage. Every armor piece counts."
+
+settings:
+  enabled: true
+  max-level: 4
+  rarity: RARE
+  category: DEFENSE
+  priority: 0
+
+targets:
+  groups: [ARMOR]
+
+activation:
+  trigger: player_damaged
+  chance: {base: 4, per-level: 2}
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: damage_multiplier
+    multiplier: 0.7

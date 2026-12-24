@@ -1,0 +1,29 @@
+schema-version: 1
+id: burenchant:durability_master
+
+display:
+  name: "<blue>Durability Master"
+  description:
+    - "<gray>Chance to lose no durability."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: RARE
+  category: UTILITY
+  priority: 0
+
+targets:
+  groups: [TOOLS, ARMOR]
+
+activation:
+  trigger: item_durability_change
+  chance: {base: 10, per-level: 10}
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: true
+
+effects:
+  - type: durability_protection
+    percent: 100

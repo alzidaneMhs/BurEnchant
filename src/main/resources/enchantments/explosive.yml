@@ -1,0 +1,43 @@
+schema-version: 1
+id: burenchant:explosive
+
+display:
+  name: "<gold>Explosive"
+  description:
+    - "<gray>Chance to break the stone around the block."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: LEGENDARY
+  category: MINING
+  priority: 0
+
+targets:
+  groups: [PICKAXES]
+
+activation:
+  trigger: block_break
+  chance: {base: 10, per-level: 10}
+  cooldown:
+    duration-ticks: 20
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: block_type_equals
+      materials: [STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, GRANITE, DIORITE, ANDESITE, TUFF, CALCITE, NETHERRACK, BASALT, BLACKSTONE, SANDSTONE, END_STONE]
+
+effects:
+  - type: area_mining
+    radius: 1
+    max-blocks: {base: 8, per-level: 9}
+    materials: [STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, GRANITE, DIORITE, ANDESITE, TUFF, CALCITE, NETHERRACK, BASALT, BLACKSTONE, SANDSTONE, END_STONE]
+  - type: sound
+    sound: minecraft:entity.generic.explode
+    volume: 0.4
+    pitch: 1.4
+
+conflicts:
+  - burenchant:vein_miner

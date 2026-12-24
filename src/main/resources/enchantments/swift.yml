@@ -1,0 +1,30 @@
+schema-version: 1
+id: burenchant:swift
+
+display:
+  name: "<blue>Swift"
+  description:
+    - "<gray>Walk faster."
+
+settings:
+  enabled: true
+  max-level: 2
+  rarity: RARE
+  category: MOVEMENT
+  priority: 0
+
+targets:
+  groups: [BOOTS]
+
+activation:
+  trigger: passive_tick
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: speed
+    duration-ticks: 100
+    amplifier: {base: 0, per-level: 1}

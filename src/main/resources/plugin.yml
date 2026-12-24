@@ -1,0 +1,53 @@
+name: BurEnchant
+version: '${version}'
+main: io.github.azenenen.burenchant.BurEnchantPlugin
+api-version: '1.21'
+description: Enchantment library and custom enchantment framework.
+
+commands:
+  burenchant:
+    description: BurEnchant commands.
+    usage: /<command> help
+    aliases: [be]
+
+permissions:
+  burenchant.use:
+    description: Open the menu, list and inspect enchantments.
+    default: true
+  burenchant.give:
+    description: Give books and change enchantments on the held item.
+    default: op
+  burenchant.create:
+    description: Create custom enchantments.
+    default: op
+  burenchant.edit:
+    description: Edit custom enchantments and turn any enchantment on or off.
+    default: op
+  burenchant.delete:
+    description: Delete custom enchantments.
+    default: op
+  burenchant.reload:
+    description: Reload and check the configuration.
+    default: op
+  burenchant.debug:
+    description: See activation decisions.
+    default: op
+  burenchant.export:
+    description: Export enchantments.
+    default: op
+  burenchant.import:
+    description: Import enchantments.
+    default: op
+  burenchant.admin:
+    description: The administration menu and every other BurEnchant permission.
+    default: op
+    children:
+      burenchant.use: true
+      burenchant.give: true
+      burenchant.create: true
+      burenchant.edit: true
+      burenchant.delete: true
+      burenchant.reload: true
+      burenchant.debug: true
+      burenchant.export: true
+      burenchant.import: true

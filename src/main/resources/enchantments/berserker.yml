@@ -1,0 +1,38 @@
+schema-version: 1
+id: burenchant:berserker
+
+display:
+  name: "<dark_purple>Berserker"
+  description:
+    - "<gray>Deal more damage while badly hurt."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: EPIC
+  category: COMBAT
+  priority: 0
+
+targets:
+  groups: [SWORDS, AXES]
+
+activation:
+  trigger: player_attack
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: player_health_below
+      value: 35
+      unit: PERCENT
+
+effects:
+  - type: damage_multiplier
+    multiplier: {base: 1.15, per-level: 0.1}
+
+conflicts:
+  - burenchant:lifesteal

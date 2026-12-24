@@ -1,0 +1,36 @@
+schema-version: 1
+id: burenchant:regeneration
+
+display:
+  name: "<dark_purple>Regeneration"
+  description:
+    - "<gray>Regenerate health while wounded."
+
+settings:
+  enabled: true
+  max-level: 2
+  rarity: EPIC
+  category: DEFENSE
+  priority: 0
+
+targets:
+  groups: [CHESTPLATES]
+
+activation:
+  trigger: passive_tick
+  chance: 100
+  cooldown:
+    duration-ticks: {base: 400, per-level: -100}
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: player_health_below
+      value: 50
+      unit: PERCENT
+
+effects:
+  - type: regeneration
+    duration-ticks: 60
+    amplifier: {base: 0, per-level: 1}

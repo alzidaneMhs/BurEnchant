@@ -1,0 +1,29 @@
+schema-version: 1
+id: burenchant:auto_smelt
+
+display:
+  name: "<blue>Auto Smelt"
+  description:
+    - "<gray>Smelt raw ores as you mine them."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: RARE
+  category: MINING
+  priority: 10
+
+targets:
+  groups: [PICKAXES]
+
+activation:
+  trigger: block_drops
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: true
+
+effects:
+  - type: auto_smelt
+    items: [RAW_IRON, RAW_GOLD, RAW_COPPER]

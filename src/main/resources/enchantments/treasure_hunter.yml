@@ -1,0 +1,35 @@
+schema-version: 1
+id: burenchant:treasure_hunter
+
+display:
+  name: "<gold>Treasure Hunter"
+  description:
+    - "<gray>Tiny chance to find a treasure while mining stone."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: LEGENDARY
+  category: SPECIAL
+  priority: 0
+
+targets:
+  groups: [PICKAXES, SHOVELS]
+
+activation:
+  trigger: block_drops
+  chance: {base: 0.5, per-level: 0.5}
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: true
+
+conditions:
+  all:
+    - type: block_type_equals
+      materials: [STONE, DEEPSLATE, DIRT, GRAVEL, SAND, NETHERRACK]
+
+effects:
+  - type: bonus_item
+    item: GOLD_NUGGET
+    amount: {base: 1, per-level: 1}

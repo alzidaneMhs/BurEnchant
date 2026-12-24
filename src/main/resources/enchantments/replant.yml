@@ -1,0 +1,32 @@
+schema-version: 1
+id: burenchant:replant
+
+display:
+  name: "<green>Replant"
+  description:
+    - "<gray>Harvested crops are planted again."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: UNCOMMON
+  category: FARMING
+  priority: 30
+
+targets:
+  groups: [HOES]
+
+activation:
+  trigger: block_drops
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: true
+
+conditions:
+  all:
+    - type: crop_is_mature
+
+effects:
+  - type: replant

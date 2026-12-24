@@ -1,0 +1,31 @@
+schema-version: 1
+id: burenchant:reaper
+
+display:
+  name: "<gold>Reaper"
+  description:
+    - "<gray>Killing grants strength for a moment."
+
+settings:
+  enabled: true
+  max-level: 2
+  rarity: LEGENDARY
+  category: SPECIAL
+  priority: 0
+
+targets:
+  groups: [SWORDS]
+
+activation:
+  trigger: entity_kill
+  chance: 100
+  cooldown:
+    duration-ticks: 400
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: strength
+    duration-ticks: {base: 60, per-level: 40}
+  - type: absorption
+    duration-ticks: 200

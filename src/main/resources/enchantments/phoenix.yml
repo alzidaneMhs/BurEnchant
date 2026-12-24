@@ -1,0 +1,43 @@
+schema-version: 1
+id: burenchant:phoenix
+
+display:
+  name: "<aqua>Phoenix"
+  description:
+    - "<gray>Survive a deadly hit. Needs a long rest afterwards."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: DIVINE
+  category: DEFENSE
+  priority: 0
+
+targets:
+  groups: [CHESTPLATES]
+
+activation:
+  trigger: fatal_damage
+  chance: 100
+  cooldown:
+    duration-ticks: 36000
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: prevent_death
+    health: 6
+  - type: regeneration
+    duration-ticks: 100
+    amplifier: 1
+  - type: fire_resistance
+    duration-ticks: 200
+  - type: particle
+    particle: FLAME
+    count: 60
+    spread: 0.8
+  - type: sound
+    sound: minecraft:item.totem.use
+
+conflicts:
+  - burenchant:last_stand

@@ -1,0 +1,35 @@
+schema-version: 1
+id: burenchant:executioner
+
+display:
+  name: "<dark_purple>Executioner"
+  description:
+    - "<gray>Deal more damage to weakened enemies."
+
+settings:
+  enabled: true
+  max-level: 5
+  rarity: EPIC
+  category: COMBAT
+  priority: 0
+
+targets:
+  groups: [SWORDS, AXES]
+
+activation:
+  trigger: player_attack
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: target_health_below
+      value: 30
+      unit: PERCENT
+
+effects:
+  - type: damage_multiplier
+    multiplier: {base: 1.1, per-level: 0.08}

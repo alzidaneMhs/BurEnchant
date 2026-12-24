@@ -1,0 +1,36 @@
+schema-version: 1
+id: burenchant:excavator
+
+display:
+  name: "<dark_purple>Excavator"
+  description:
+    - "<gray>Dig the earth around the block as well."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: EPIC
+  category: MINING
+  priority: 0
+
+targets:
+  groups: [SHOVELS]
+
+activation:
+  trigger: block_break
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: player_is_sneaking
+      expected: false
+
+effects:
+  - type: area_mining
+    radius: 1
+    max-blocks: 26
+    materials: [DIRT, GRASS_BLOCK, COARSE_DIRT, ROOTED_DIRT, PODZOL, MYCELIUM, SAND, RED_SAND, GRAVEL, CLAY, SOUL_SAND, SOUL_SOIL, SNOW_BLOCK, MUD]

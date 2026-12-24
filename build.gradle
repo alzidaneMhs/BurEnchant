@@ -1,0 +1,81 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+}
+
+dependencies {
+    compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
+
+    testImplementation platform("org.junit:junit-bom:${junitVersion}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "org.mockbukkit.mockbukkit:mockbukkit-v1.21:${mockBukkitVersion}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // The version MockBukkit brings in does not support Java 25.
+    testRuntimeOnly "net.bytebuddy:byte-buddy:${byteBuddyVersion}"
+}
+
+// Java 21 bytecode runs on both Java 21 (1.21.x) and Java 25 (26.x) servers.
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-Xlint:all,-processing,-classfile')
+}
+
+processResources {
+    def properties = [version: project.version]
+    inputs.properties(properties)
+    filteringCharset = 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand(properties)
+    }
+}
+
+test {
+    useJUnitPlatform()
+    maxParallelForks = Math.clamp(Runtime.runtime.availableProcessors().intdiv(2), 1, 4)
+    systemProperty 'junit.jupiter.execution.timeout.default', '15s'
+}
+
+// Recompiles the main sources against newer APIs to catch removed or changed API early.
+// This is a source check only; it does not replace starting the plugin on a real server.
+def compatibilityApis = [
+        '1_21_4' : '1.21.4-R0.1-20250925.065901-231',
+        '1_21_11': '1.21.11-R0.1-20261212.192922-92',
+        '26_4_1' : '26.4.1.build.89-beta'
+]
+
+def compatibilityTasks = compatibilityApis.collect { suffix, apiVersion ->
+    def api = configurations.create("compatibilityApi${suffix}") {
+        canBeConsumed = false
+        attributes {
+            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_API))
+        }
+    }
+    dependencies.add(api.name, "io.papermc.paper:paper-api:${apiVersion}")
+
+    tasks.register("compileAgainst${suffix}", JavaCompile) {
+        description = "Compiles the main sources against Paper API ${apiVersion}."
+        group = 'verification'
+        source = sourceSets.main.java
+        classpath = api
+        destinationDirectory = layout.buildDirectory.dir("compatibility/${suffix}")
+    }
+}
+
+tasks.register('apiCompatibility') {
+    description = 'Compiles the main sources against every API in the compatibility list.'
+    group = 'verification'
+    dependsOn compatibilityTasks
+}
+
+tasks.named('check') {
+    dependsOn 'apiCompatibility'
+}

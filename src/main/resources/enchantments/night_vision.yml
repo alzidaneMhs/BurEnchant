@@ -1,0 +1,29 @@
+schema-version: 1
+id: burenchant:night_vision
+
+display:
+  name: "<green>Night Vision"
+  description:
+    - "<gray>See in the dark."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: UNCOMMON
+  category: UTILITY
+  priority: 0
+
+targets:
+  groups: [HELMETS]
+
+activation:
+  trigger: passive_tick
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: night_vision
+    duration-ticks: 300

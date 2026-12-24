@@ -1,0 +1,35 @@
+schema-version: 1
+id: burenchant:inferno
+
+display:
+  name: "<gold>Inferno"
+  description:
+    - "<gray>Chance to set enemies on fire."
+
+settings:
+  enabled: true
+  max-level: 5
+  rarity: LEGENDARY
+  category: COMBAT
+  priority: 0
+
+targets:
+  groups: [SWORDS, AXES]
+
+activation:
+  trigger: player_attack
+  chance: {base: 15, per-level: 5}
+  cooldown:
+    duration-ticks: 60
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: ignite
+    duration-ticks: {base: 40, per-level: 20}
+  - type: particle
+    particle: FLAME
+    count: 12
+
+conflicts:
+  - burenchant:frostbite

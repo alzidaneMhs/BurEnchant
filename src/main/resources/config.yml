@@ -1,0 +1,22 @@
+# BurEnchant configuration.
+# Apply changes with /be reload. If any file has an error, nothing changes and
+# the problem is reported.
+
+# Format version of this file. Do not change it by hand.
+config-version: 1
+
+# Write every activation decision to the server log. Use /be debug to see them
+# in chat instead.
+debug: false
+
+# How players put enchanted books on items.
+application:
+  # Combine an item with a book, or two equal items, in an anvil.
+  anvil: true
+  # Pick up a book in the inventory and click it onto an item.
+  drag-and-drop: true
+  # Experience levels to pay for each level of the resulting enchantment.
+  cost-per-level: 3
+
+# How often worn items are checked for passive enchantments such as Swift.
+passive-interval-seconds: 2

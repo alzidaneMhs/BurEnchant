@@ -1,0 +1,29 @@
+schema-version: 1
+id: burenchant:magnetism
+
+display:
+  name: "<blue>Magnetism"
+  description:
+    - "<gray>Pull nearby items to you while holding the tool."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: RARE
+  category: UTILITY
+  priority: 0
+
+targets:
+  groups: [TOOLS]
+
+activation:
+  trigger: passive_tick
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: attract_items
+    radius: {base: 3, per-level: 2}

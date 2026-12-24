@@ -1,0 +1,38 @@
+schema-version: 1
+id: burenchant:frostbite
+
+display:
+  name: "<blue>Frostbite"
+  description:
+    - "<gray>Chance to slow and freeze enemies."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: RARE
+  category: COMBAT
+  priority: 0
+
+targets:
+  groups: [SWORDS]
+
+activation:
+  trigger: player_attack
+  chance: {base: 20, per-level: 5}
+  cooldown:
+    duration-ticks: 60
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: slow
+    duration-ticks: {base: 40, per-level: 20}
+    amplifier: {base: 0, per-level: 1, max: 1}
+  - type: freeze
+    ticks: {base: 60, per-level: 40}
+  - type: particle
+    particle: SNOWFLAKE
+    count: 12
+
+conflicts:
+  - burenchant:inferno

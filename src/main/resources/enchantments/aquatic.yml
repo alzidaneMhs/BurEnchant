@@ -1,0 +1,34 @@
+schema-version: 1
+id: burenchant:aquatic
+
+display:
+  name: "<blue>Aquatic"
+  description:
+    - "<gray>Breathe under water."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: RARE
+  category: UTILITY
+  priority: 0
+
+targets:
+  groups: [HELMETS]
+
+activation:
+  trigger: passive_tick
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: player_is_in_water
+      expected: true
+
+effects:
+  - type: water_breathing
+    duration-ticks: 100

@@ -1,0 +1,38 @@
+schema-version: 1
+id: burenchant:vein_miner
+
+display:
+  name: "<gold>Vein Miner"
+  description:
+    - "<gray>Break a whole ore vein at once."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: LEGENDARY
+  category: MINING
+  priority: 0
+
+targets:
+  groups: [PICKAXES]
+
+activation:
+  trigger: block_break
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: player_is_sneaking
+      expected: false
+
+effects:
+  - type: vein_mining
+    max-blocks: {base: 8, per-level: 8}
+    materials: [COAL_ORE, DEEPSLATE_COAL_ORE, IRON_ORE, DEEPSLATE_IRON_ORE, COPPER_ORE, DEEPSLATE_COPPER_ORE, GOLD_ORE, DEEPSLATE_GOLD_ORE, REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE, LAPIS_ORE, DEEPSLATE_LAPIS_ORE, DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, EMERALD_ORE, DEEPSLATE_EMERALD_ORE, NETHER_QUARTZ_ORE, NETHER_GOLD_ORE]
+
+conflicts:
+  - burenchant:explosive

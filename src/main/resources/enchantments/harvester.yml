@@ -1,0 +1,33 @@
+schema-version: 1
+id: burenchant:harvester
+
+display:
+  name: "<blue>Harvester"
+  description:
+    - "<gray>Harvest the grown crops around as well."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: RARE
+  category: FARMING
+  priority: 0
+
+targets:
+  groups: [HOES]
+
+activation:
+  trigger: block_break
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: crop_is_mature
+
+effects:
+  - type: harvest_area
+    radius: {base: 1, per-level: 1}

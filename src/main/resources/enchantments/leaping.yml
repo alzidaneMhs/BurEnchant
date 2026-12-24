@@ -1,0 +1,30 @@
+schema-version: 1
+id: burenchant:leaping
+
+display:
+  name: "<blue>Leaping"
+  description:
+    - "<gray>Jump higher."
+
+settings:
+  enabled: true
+  max-level: 2
+  rarity: RARE
+  category: MOVEMENT
+  priority: 0
+
+targets:
+  groups: [BOOTS]
+
+activation:
+  trigger: passive_tick
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: jump_boost
+    duration-ticks: 100
+    amplifier: {base: 0, per-level: 1}

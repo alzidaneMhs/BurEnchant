@@ -1,0 +1,33 @@
+schema-version: 1
+id: burenchant:scavenger
+
+display:
+  name: "<dark_purple>Scavenger"
+  description:
+    - "<gray>Chance for double mob loot. Equipment is never doubled."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: EPIC
+  category: UTILITY
+  priority: 0
+
+targets:
+  groups: [WEAPONS]
+
+activation:
+  trigger: entity_kill
+  chance: {base: 5, per-level: 5}
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: target_is_mob
+
+effects:
+  - type: multiply_drops
+    multiplier: 2

@@ -1,0 +1,36 @@
+schema-version: 1
+id: burenchant:green_thumb
+
+display:
+  name: "<green>Green Thumb"
+  description:
+    - "<gray>Chance for double crop drops."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: UNCOMMON
+  category: FARMING
+  priority: 20
+
+targets:
+  groups: [HOES]
+
+activation:
+  trigger: block_drops
+  chance: {base: 10, per-level: 10}
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: true
+
+conditions:
+  all:
+    - type: crop_is_mature
+
+effects:
+  - type: multiply_drops
+    multiplier: 2
+
+conflicts:
+  - burenchant:bountiful
