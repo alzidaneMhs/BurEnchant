@@ -51,3 +51,7 @@ $env:JAVA_TOOL_OPTIONS = '-Djdk.net.unixdomain.tmpdir=C:\Users\Public'
 - [Developer API](docs/DEVELOPER_API.md)
 - [Decisions](docs/DECISIONS.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+
+## License
+
+[MIT](LICENSE)
