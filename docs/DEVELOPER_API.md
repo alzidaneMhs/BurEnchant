@@ -15,6 +15,8 @@ Map<NamespacedKey, Integer> levels = api.enchantmentsOn(sword);
 - Call it on the main thread.
 - Methods never change the item you pass in; they return a changed copy.
 - `EnchantmentActivateEvent` is called after conditions, cooldown and chance, right before the effects.
-  Cancelling it skips the effects and does not start the cooldown.
+  Cancelling it skips the effects and does not start the cooldown. `getTrigger()` tells what caused it.
+- `isActivating()` is true while effects run. Use it to tell damage and broken blocks caused by an
+  enchantment from those the player caused directly.
 
 Registering your own triggers, conditions or effects is not possible yet.

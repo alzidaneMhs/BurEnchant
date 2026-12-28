@@ -60,6 +60,11 @@ public final class EnchantmentEngine {
         return !registry.snapshot().forTrigger(trigger).isEmpty();
     }
 
+    /** Whether effects are running right now. */
+    public boolean isActivating() {
+        return depth > 0;
+    }
+
     /** Checks the equipment slots the trigger declares. Armor only counts while it is worn. */
     public void fire(TriggerContext context) {
         if (!isUsed(context.trigger())) {

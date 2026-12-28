@@ -13,6 +13,11 @@ settings:
   category: MINING
   priority: -100
 
+obtaining:
+  looting: true
+  trading: true
+  enchanting-table: true
+
 targets:
   groups: [TOOLS]
 

@@ -6,6 +6,7 @@ import io.github.azenenen.burenchant.core.Services;
 import io.github.azenenen.burenchant.core.Text;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
 import io.github.azenenen.burenchant.definition.EnchantmentId;
+import io.github.azenenen.burenchant.definition.ObtainSource;
 import io.github.azenenen.burenchant.engine.RegisteredEnchantment;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -45,7 +46,7 @@ final class DetailMenu extends Menu {
         EnchantmentDefinition definition = entry.definition();
         List<Component> lore = new ArrayList<>(Descriptions.details(services, definition));
         lore.add(Component.text(id.toString(), NamedTextColor.DARK_GRAY));
-        show(4, icon(Material.ENCHANTED_BOOK, Descriptions.name(definition), lore));
+        show(4, icon(Material.ENCHANTED_BOOK, Descriptions.nameWithBadge(services, definition), lore));
 
         button(10, Permissions.ADMIN, icon(Material.WRITABLE_BOOK, text(MessageKey.DETAIL_YAML), yaml(definition)),
                 click -> { });
@@ -55,6 +56,9 @@ final class DetailMenu extends Menu {
                 text(MessageKey.DETAIL_TOGGLE),
                 text(definition.enabled() ? MessageKey.INFO_STATE_ON : MessageKey.INFO_STATE_OFF)), click -> toggle());
         button(13, Permissions.EXPORT, icon(Material.PAPER, text(MessageKey.DETAIL_EXPORT)), click -> export());
+        for (ObtainSource source : ObtainSource.values()) {
+            sourceButton(20 + 2 * source.ordinal(), source, definition);
+        }
         if (!entry.builtin()) {
             button(14, Permissions.EDIT, icon(Material.ANVIL, text(MessageKey.DETAIL_EDIT)),
                     click -> Menus.edit(services, player, id));
@@ -83,6 +87,22 @@ final class DetailMenu extends Menu {
             services.send(player, enabled ? MessageKey.ENABLED : MessageKey.DISABLED, idPlaceholder());
             redraw();
         });
+    }
+
+    private void sourceButton(int slot, ObtainSource source, EnchantmentDefinition definition) {
+        boolean on = definition.sources().contains(source);
+        List<Component> lore = new ArrayList<>();
+        lore.add(text(on ? MessageKey.INFO_STATE_ON : MessageKey.INFO_STATE_OFF));
+        if (!services.configuration().active().settings().obtaining().enabled().contains(source)) {
+            lore.add(text(MessageKey.DETAIL_SOURCE_OFF));
+        }
+        button(slot, Permissions.EDIT, icon(Descriptions.icon(source), text(MessageKey.SOURCE_TOGGLE,
+                Placeholder.component("source", Descriptions.source(services, source))), lore), click ->
+                run(entry -> {
+                    services.definitions().setObtainable(entry, source,
+                            !entry.definition().sources().contains(source));
+                    redraw();
+                }));
     }
 
     private void export() {

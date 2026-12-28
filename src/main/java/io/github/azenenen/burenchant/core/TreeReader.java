@@ -96,6 +96,18 @@ public final class TreeReader {
         return fallback == null ? min : fallback;
     }
 
+    public double number(String key, double fallback, double min, double max) {
+        Object value = raw(key);
+        if (value == null) {
+            return fallback;
+        }
+        if (value instanceof Number number && number.doubleValue() >= min && number.doubleValue() <= max) {
+            return number.doubleValue();
+        }
+        error(key, "must be a number from " + Text.number(min) + " to " + Text.number(max));
+        return fallback;
+    }
+
     public boolean bool(String key, boolean fallback) {
         Object value = raw(key);
         if (value == null) {

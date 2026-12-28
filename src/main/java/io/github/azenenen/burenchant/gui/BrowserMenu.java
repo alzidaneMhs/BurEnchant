@@ -6,10 +6,12 @@ import io.github.azenenen.burenchant.core.Services;
 import io.github.azenenen.burenchant.core.Text;
 import io.github.azenenen.burenchant.definition.Category;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
+import io.github.azenenen.burenchant.definition.ObtainSource;
 import io.github.azenenen.burenchant.definition.Rarity;
 import io.github.azenenen.burenchant.engine.RegisteredEnchantment;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import net.kyori.adventure.text.Component;
@@ -19,14 +21,19 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-/** Lists enchantments with filters. Only administrators see those that are turned off. */
+/** Lists enchantments with filters, new ones first. Only administrators see those that are turned off. */
 final class BrowserMenu extends PagedMenu<RegisteredEnchantment> {
+
+    /** The first slot below the entries. */
+    private static final int FILTERS = 36;
 
     private final boolean customOnly;
     private Category category;
     private Rarity rarity;
     private String search = "";
     private boolean heldOnly;
+    private ObtainSource source;
+    private boolean newOnly;
 
     BrowserMenu(Services services, Player player, Menu parent, boolean customOnly) {
         super(services, player, Permissions.USE, services.messages().render(MessageKey.BROWSER_TITLE), parent);
@@ -43,7 +50,11 @@ final class BrowserMenu extends PagedMenu<RegisteredEnchantment> {
                 .filter(entry -> category == null || entry.definition().category() == category)
                 .filter(entry -> rarity == null || entry.definition().rarity() == rarity)
                 .filter(entry -> !heldOnly || entry.definition().targets().contains(held))
+                .filter(entry -> source == null || services.configuration().active().settings().obtaining()
+                        .allows(source, entry.definition()))
+                .filter(entry -> !newOnly || Descriptions.isNew(services, entry.definition()))
                 .filter(entry -> matches(entry.definition()))
+                .sorted(Comparator.comparing(entry -> !Descriptions.isNew(services, entry.definition())))
                 .toList();
     }
 
@@ -61,7 +72,7 @@ final class BrowserMenu extends PagedMenu<RegisteredEnchantment> {
         }
         lore.add(text(MessageKey.GUI_CLICK_OPEN));
         return icon(definition.enabled() ? Material.ENCHANTED_BOOK : Material.BOOK,
-                Descriptions.name(definition), lore);
+                Descriptions.nameWithBadge(services, definition), lore);
     }
 
     @Override
@@ -69,19 +80,25 @@ final class BrowserMenu extends PagedMenu<RegisteredEnchantment> {
         new DetailMenu(services, player, this, entry.definition().id()).open();
     }
 
+    /** The row below the entries holds the filters. */
+    @Override
+    protected int pageSize() {
+        return FILTERS;
+    }
+
     @Override
     protected void drawExtra() {
-        button(46, icon(Material.CHEST, text(MessageKey.BROWSER_CATEGORY), current(category),
+        button(FILTERS + 1, icon(Material.CHEST, text(MessageKey.BROWSER_CATEGORY), current(category),
                 text(MessageKey.GUI_CLICK_CYCLE)), click -> {
                     category = cycle(withAny(Category.values()), category, click);
                     refilter();
                 });
-        button(47, icon(Material.DIAMOND, text(MessageKey.BROWSER_RARITY), current(rarity),
+        button(FILTERS + 2, icon(Material.DIAMOND, text(MessageKey.BROWSER_RARITY), current(rarity),
                 text(MessageKey.GUI_CLICK_CYCLE)), click -> {
                     rarity = cycle(withAny(Rarity.values()), rarity, click);
                     refilter();
                 });
-        button(51, icon(Material.NAME_TAG, text(MessageKey.BROWSER_SEARCH), current(search.isEmpty() ? null : search),
+        button(FILTERS + 7, icon(Material.NAME_TAG, text(MessageKey.BROWSER_SEARCH), current(search.isEmpty() ? null : search),
                 text(MessageKey.GUI_CLICK_CHANGE), text(MessageKey.BROWSER_SEARCH_HINT)), click -> {
                     if (click.isRightClick()) {
                         search = "";
@@ -94,7 +111,19 @@ final class BrowserMenu extends PagedMenu<RegisteredEnchantment> {
                         open();
                     }, this::open, MessageKey.PROMPT_SEARCH);
                 });
-        button(52, icon(Material.DIAMOND_SWORD, text(MessageKey.BROWSER_HELD), yesNo(heldOnly),
+        button(FILTERS + 3, icon(source == null ? Material.COMPASS : Descriptions.icon(source),
+                text(MessageKey.BROWSER_SOURCE), text(MessageKey.GUI_VALUE, Placeholder.component("value",
+                        source == null ? text(MessageKey.GUI_ANY) : Descriptions.source(services, source))),
+                text(MessageKey.GUI_CLICK_CYCLE)), click -> {
+                    source = cycle(withAny(ObtainSource.values()), source, click);
+                    refilter();
+                });
+        button(FILTERS + 5, icon(Material.CLOCK, text(MessageKey.BROWSER_NEW), yesNo(newOnly),
+                text(MessageKey.GUI_CLICK_CHANGE)), click -> {
+                    newOnly = !newOnly;
+                    refilter();
+                });
+        button(FILTERS + 6, icon(Material.DIAMOND_SWORD, text(MessageKey.BROWSER_HELD), yesNo(heldOnly),
                 text(MessageKey.GUI_CLICK_CHANGE)), click -> {
                     heldOnly = !heldOnly;
                     refilter();

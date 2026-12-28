@@ -43,4 +43,6 @@ Java 25, so a newer one is pinned for the tests.
 - `double_drop` became `multiply_drops`, `explosive_mining` became `area_mining`.
 - A missing context, for example no target, never activates an enchantment, not even below `not`.
 - Effects of one enchantment do not activate others unless those set `allow-trigger-chain`; at most 3 levels deep.
-- Enchantments are obtained only through `/be give` or the menu, not from the enchanting table, loot or villagers.
+- Enchantments are found in chest loot, librarian trades and the enchanting table. Every source can be switched
+  off for the server and for a single enchantment. The first draft of version 1 had only `/be give` and the menu.
+- They are not registered as vanilla enchantments, which would need a server restart for every change.

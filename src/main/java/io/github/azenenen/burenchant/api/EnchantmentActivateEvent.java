@@ -16,12 +16,14 @@ public final class EnchantmentActivateEvent extends PlayerEvent implements Cance
 
     private final NamespacedKey enchantment;
     private final int level;
+    private final String trigger;
     private boolean cancelled;
 
-    public EnchantmentActivateEvent(Player player, NamespacedKey enchantment, int level) {
+    public EnchantmentActivateEvent(Player player, NamespacedKey enchantment, int level, String trigger) {
         super(player);
         this.enchantment = enchantment;
         this.level = level;
+        this.trigger = trigger;
     }
 
     public NamespacedKey getEnchantment() {
@@ -30,6 +32,11 @@ public final class EnchantmentActivateEvent extends PlayerEvent implements Cance
 
     public int getLevel() {
         return level;
+    }
+
+    /** The trigger as written in YAML, for example {@code player_attack}. */
+    public String getTrigger() {
+        return trigger;
     }
 
     @Override

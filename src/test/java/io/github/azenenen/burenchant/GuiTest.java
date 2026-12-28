@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.azenenen.burenchant.api.BurEnchantApi;
 import java.nio.file.Files;
+import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
@@ -70,6 +71,95 @@ class GuiTest extends PluginTestBase {
         press("Back");
         press("Category");
         assertEquals("Berserker", name(menu().getItem(0)));
+    }
+
+    /** The line in the open menu of an enchantment that tells where it is found. */
+    private String sources() {
+        return menu().getItem(4).getItemMeta().lore().stream()
+                .map(PlainTextComponentSerializer.plainText()::serialize)
+                .filter(line -> line.startsWith("Found in")).findFirst().orElseThrow();
+    }
+
+    /** Works on included enchantments as well, and keeps the rest of the file. */
+    @Test
+    void administratorsChooseWhereAnEnchantmentIsFound() throws Exception {
+        player.setOp(true);
+        java.nio.file.Path inferno = file("enchantments/builtin/inferno.yml");
+        player.performCommand("be info inferno");
+        assertEquals("Found in: chest loot, librarian trades, enchanting table", sources());
+        press("Found in: chest loot");
+        String text = java.nio.file.Files.readString(inferno);
+        assertTrue(text.contains("looting: false") && text.contains("trading: true"), text);
+        press("Found in: librarian trades");
+        press("Found in: enchanting table");
+        assertEquals("Found in: nowhere, only from administrators", sources());
+        press("Found in: chest loot");
+        assertTrue(java.nio.file.Files.readString(inferno).contains("looting: true"));
+    }
+
+    private List<String> shown() {
+        return java.util.Arrays.stream(menu().getContents()).limit(36).map(GuiTest::name)
+                .filter(text -> !text.isEmpty()).toList();
+    }
+
+    @Test
+    void filtersByWhereAnEnchantmentIsFound() throws Exception {
+        // Only for sale: the other two sources are off for it.
+        Files.writeString(file("enchantments/builtin/inferno.yml"),
+                Files.readString(file("enchantments/builtin/inferno.yml")).replace("looting: true", "looting: false")
+                        .replace("enchanting-table: true", "enchanting-table: false"));
+        Files.writeString(file("enchantments/builtin/aquatic.yml"),
+                Files.readString(file("enchantments/builtin/aquatic.yml")).replace("trading: true", "trading: false"));
+        player.setOp(true);
+        assertTrue(run("be reload").contains("Reloaded"));
+        player.setOp(false);
+        player.performCommand("be");
+        press("Browse enchantments");
+        assertEquals(36, shown().size());
+        press("Next page");
+        assertEquals(4, shown().size());
+        press("Found in");
+        assertTrue(shown().contains("Aquatic") && !shown().contains("Inferno"), "looting " + shown());
+        press("Found in");
+        assertTrue(!shown().contains("Aquatic") && shown().contains("Inferno"), "trading " + shown());
+        press("Found in");
+        assertTrue(shown().contains("Aquatic") && !shown().contains("Inferno"), "table " + shown());
+        click(slotOf("Found in"), ClickType.RIGHT);
+        assertFalse(shown().contains("Aquatic"), "back to trading");
+    }
+
+    @Test
+    void addedEnchantmentsAreMarkedAsNewForSomeDays() throws Exception {
+        player.setOp(true);
+        assertFalse(run("be list").contains("NEW"), "nothing is new on the first start");
+        String text = Files.readString(file("enchantments/builtin/inferno.yml"));
+        Files.writeString(file("enchantments/custom/test.yml"),
+                text.replace("burenchant:inferno", "test:blaze").replace("Inferno", "Zebra"));
+        assertTrue(run("be reload").contains("Reloaded"));
+        player.performCommand("be");
+        press("Browse enchantments");
+        assertEquals("Zebra NEW", shown().get(0), "first in the list");
+        press("Only new ones");
+        assertEquals(List.of("Zebra NEW"), shown());
+        press("Zebra NEW");
+        assertEquals("Zebra NEW", name(menu().getItem(4)));
+
+        String added = Files.readString(file("first-seen.yml"));
+        assertTrue(added.contains("test:blaze"), added);
+        Files.writeString(file("first-seen.yml"), added.replaceAll("test:blaze: .*",
+                "test:blaze: '" + java.time.Instant.now().minus(java.time.Duration.ofDays(8)) + "'"));
+        run("be reload");
+        press("Back");
+        press("Only new ones");
+        assertFalse(shown().stream().anyMatch(name -> name.contains("NEW")), "after a week");
+        Files.writeString(file("config.yml"), "config-version: 1\nnew-days: 30\n");
+        run("be reload");
+        press("Only new ones");
+        assertEquals(List.of("Zebra NEW"), shown());
+        Files.writeString(file("config.yml"), "config-version: 1\nnew-days: 0\n");
+        run("be reload");
+        press("Only new ones");
+        assertFalse(shown().stream().anyMatch(name -> name.contains("NEW")), "switched off");
     }
 
     private void assertThrowsNoButton(String name) {

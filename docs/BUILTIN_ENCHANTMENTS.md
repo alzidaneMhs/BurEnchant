@@ -5,8 +5,8 @@ the numbers there and run `/be reload`, or turn one off with `/be disable <id>`.
 created again.
 
 Values were chosen on paper and **have not been balanced in play yet**. "x + y/level" means x at
-level 1 and y more for each further level. How to obtain them: enchanted books from `/be give`;
-nothing is added to loot, trading or the enchanting table.
+level 1 and y more for each further level. All of them can be found in chests, bought from librarians and
+come from the enchanting table; see [configuration](CONFIGURATION.md) to change that.
 
 ## Combat
 

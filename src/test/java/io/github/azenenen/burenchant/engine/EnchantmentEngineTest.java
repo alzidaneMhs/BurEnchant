@@ -1,6 +1,7 @@
 package io.github.azenenen.burenchant.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -47,6 +48,8 @@ class EnchantmentEngineTest {
         types.conditions().register(new ConditionType("yes", "", Set.of(), List.of(), (activation, settings) -> true));
         types.effects().register(new EffectType("record", "", Set.of(), List.of(), false, (activation, settings) ->
                 executed.add(activation.definition().id().key() + activation.level())));
+        types.effects().register(new EffectType("activating", "", Set.of(), List.of(), false,
+                (activation, settings) -> executed.add("activating " + engine.isActivating())));
         types.effects().register(new EffectType("fail", "", Set.of(), List.of(), false, (activation, settings) -> {
             throw new IllegalStateException("expected by the test");
         }));
@@ -112,6 +115,14 @@ class EnchantmentEngineTest {
         hold(tree("b", "record"), tree("a", "record"), with(tree("z", "record"), "settings", "priority", 5));
         fire();
         assertEquals(List.of("z2", "a2", "b2"), executed);
+    }
+
+    @Test
+    void tellsWhetherAnEffectIsRunning() {
+        hold(tree("a", "activating", "fail"));
+        fire();
+        assertEquals(List.of("activating true"), executed);
+        assertFalse(engine.isActivating());
     }
 
     @Test
@@ -207,7 +218,7 @@ class EnchantmentEngineTest {
         registry.replace(new RegistrySnapshot(registry.snapshot().all().stream().map(entry -> {
             EnchantmentDefinition d = entry.definition();
             return new RegisteredEnchantment(new EnchantmentDefinition(d.id(), d.displayName(), d.description(), false,
-                    d.maxLevel(), d.rarity(), d.category(), d.priority(), d.targets(), d.trigger(), d.chance(),
+                    d.maxLevel(), d.rarity(), d.category(), d.priority(), d.sources(), d.targets(), d.trigger(), d.chance(),
                     d.cooldownTicks(), d.cooldownScope(), d.allowTriggerChain(), d.conditions(), d.effects(),
                     d.conflicts()), entry.file(), false);
         }).toList()));

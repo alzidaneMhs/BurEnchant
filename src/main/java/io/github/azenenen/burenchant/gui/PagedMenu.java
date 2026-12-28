@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemStack;
 /** A list over several pages. The last row holds the navigation. */
 abstract class PagedMenu<T> extends Menu {
 
-    static final int PAGE_SIZE = 45;
+    private static final int PAGE_SIZE = 45;
 
     private final Menu parent;
     private int page;
@@ -30,7 +30,12 @@ abstract class PagedMenu<T> extends Menu {
 
     protected abstract void onEntry(T entry, ClickType click);
 
-    /** Adds buttons to the last row: slots 46, 47, 51 and 52 are free. */
+    /** Entries on each page. A menu with less than this can use the free rows for its own buttons. */
+    protected int pageSize() {
+        return PAGE_SIZE;
+    }
+
+    /** Adds buttons, in the last row to slots 46, 47, 51 and 52. */
     protected void drawExtra() {
     }
 
@@ -41,10 +46,11 @@ abstract class PagedMenu<T> extends Menu {
     @Override
     protected final void draw() {
         List<T> entries = entries();
-        int pages = Math.max(1, (entries.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        int size = pageSize();
+        int pages = Math.max(1, (entries.size() + size - 1) / size);
         page = Math.min(page, pages - 1);
-        for (int i = 0; i < PAGE_SIZE && page * PAGE_SIZE + i < entries.size(); i++) {
-            T entry = entries.get(page * PAGE_SIZE + i);
+        for (int i = 0; i < size && page * size + i < entries.size(); i++) {
+            T entry = entries.get(page * size + i);
             button(i, iconOf(entry), click -> onEntry(entry, click));
         }
         if (parent != null) {

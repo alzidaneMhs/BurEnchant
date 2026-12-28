@@ -6,6 +6,7 @@ import io.github.azenenen.burenchant.core.Text;
 import io.github.azenenen.burenchant.custom.DefinitionCodec;
 import io.github.azenenen.burenchant.definition.Category;
 import io.github.azenenen.burenchant.definition.CooldownScope;
+import io.github.azenenen.burenchant.definition.ObtainSource;
 import io.github.azenenen.burenchant.definition.Parameter;
 import io.github.azenenen.burenchant.definition.Rarity;
 import io.github.azenenen.burenchant.engine.TriggerType;
@@ -60,7 +61,12 @@ final class EditorMenu extends EditorPart {
                 Rarity.values());
         cycleButton(6, Material.CHEST, MessageKey.EDITOR_CATEGORY, draft.section("settings"), "category",
                 Category.values());
-        toggleButton(8, Material.LEVER, MessageKey.EDITOR_ENABLED, "settings", "enabled");
+        toggleButton(8, Material.LEVER, text(MessageKey.EDITOR_ENABLED), "settings", "enabled");
+        for (ObtainSource source : ObtainSource.values()) {
+            toggleButton(11 + 2 * source.ordinal(), Descriptions.icon(source), text(MessageKey.SOURCE_TOGGLE,
+                    Placeholder.component("source", Descriptions.source(services, source))), "obtaining",
+                    source.key());
+        }
     }
 
     private void drawBehavior() {
@@ -89,7 +95,7 @@ final class EditorMenu extends EditorPart {
                 CooldownScope.values());
         button(32, icon(Material.HOPPER, text(MessageKey.EDITOR_PRIORITY), current(draft.get("settings", "priority")),
                 change()), click -> askInteger("priority", value -> draft.set("settings", "priority", value)));
-        toggleButton(34, Material.CHAIN_COMMAND_BLOCK, MessageKey.EDITOR_CHAIN, "activation", "allow-trigger-chain");
+        toggleButton(34, Material.CHAIN_COMMAND_BLOCK, text(MessageKey.EDITOR_CHAIN), "activation", "allow-trigger-chain");
     }
 
     private Component change() {
@@ -111,9 +117,9 @@ final class EditorMenu extends EditorPart {
                 });
     }
 
-    private void toggleButton(int slot, Material material, MessageKey name, String section, String key) {
+    private void toggleButton(int slot, Material material, Component name, String section, String key) {
         boolean on = Boolean.TRUE.equals(draft.get(section, key));
-        button(slot, icon(material, text(name), yesNo(on), change()), click -> {
+        button(slot, icon(material, name, yesNo(on), change()), click -> {
             draft.set(section, key, !on);
             redraw();
         });

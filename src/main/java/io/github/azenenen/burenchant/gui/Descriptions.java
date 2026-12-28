@@ -6,15 +6,20 @@ import io.github.azenenen.burenchant.core.Services;
 import io.github.azenenen.burenchant.core.Text;
 import io.github.azenenen.burenchant.definition.ConditionNode;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
+import io.github.azenenen.burenchant.definition.ObtainSource;
 import io.github.azenenen.burenchant.definition.ScaledValue;
 import io.github.azenenen.burenchant.definition.Targets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.DoubleFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Material;
 
 /** Readable summaries of an enchantment for chat and menus. */
 public final class Descriptions {
@@ -24,6 +29,18 @@ public final class Descriptions {
 
     public static Component name(EnchantmentDefinition definition) {
         return Text.item(definition.displayName()).colorIfAbsent(definition.rarity().color());
+    }
+
+    /** The name, followed by a badge if the enchantment was added a short time ago. */
+    public static Component nameWithBadge(Services services, EnchantmentDefinition definition) {
+        return isNew(services, definition)
+                ? Component.textOfChildren(name(definition), services.messages().render(MessageKey.NEW_BADGE))
+                        .decoration(TextDecoration.ITALIC, false)
+                : name(definition);
+    }
+
+    static boolean isNew(Services services, EnchantmentDefinition definition) {
+        return services.definitions().isNew(definition.id(), services.configuration().active().settings().newDays());
     }
 
     public static List<Component> summary(Services services, EnchantmentDefinition definition) {
@@ -63,7 +80,33 @@ public final class Descriptions {
                             .map(other -> Text.plain(other.displayName())).orElse(id.toString()))
                     .collect(Collectors.joining(", "))));
         }
+        lines.add(services.messages().render(MessageKey.INFO_SOURCES,
+                Placeholder.component("value", sources(services, definition))));
         return lines;
+    }
+
+    private static Component sources(Services services, EnchantmentDefinition definition) {
+        List<Component> names = Arrays.stream(ObtainSource.values())
+                .filter(source -> services.configuration().active().settings().obtaining().allows(source, definition))
+                .map(source -> source(services, source)).toList();
+        return names.isEmpty() ? services.messages().render(MessageKey.SOURCE_NONE)
+                : Component.join(JoinConfiguration.commas(true), names);
+    }
+
+    static Component source(Services services, ObtainSource source) {
+        return services.messages().render(switch (source) {
+            case LOOTING -> MessageKey.SOURCE_LOOTING;
+            case TRADING -> MessageKey.SOURCE_TRADING;
+            case ENCHANTING_TABLE -> MessageKey.SOURCE_ENCHANTING_TABLE;
+        });
+    }
+
+    static Material icon(ObtainSource source) {
+        return switch (source) {
+            case LOOTING -> Material.CHEST;
+            case TRADING -> Material.EMERALD;
+            case ENCHANTING_TABLE -> Material.ENCHANTING_TABLE;
+        };
     }
 
     static String targets(Targets targets) {

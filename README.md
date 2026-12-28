@@ -9,6 +9,7 @@ Enchantment library and custom enchantment framework for Paper and Purpur server
 - 40 included enchantments, all of them editable YAML files.
 - Create your own in a menu or in YAML, from triggers, conditions and effects.
 - Books, anvil and drag-and-drop application.
+- Found in chests, sold by librarians and given by the enchanting table. Each can be switched on or off.
 - Safe reload: a mistake in any file changes nothing and is reported with its location.
 
 ## Quick start

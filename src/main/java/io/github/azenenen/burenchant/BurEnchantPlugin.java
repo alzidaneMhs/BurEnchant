@@ -23,6 +23,7 @@ import io.github.azenenen.burenchant.gui.DraftStore;
 import io.github.azenenen.burenchant.gui.MenuListener;
 import io.github.azenenen.burenchant.item.ApplicationListener;
 import io.github.azenenen.burenchant.item.EnchantmentItems;
+import io.github.azenenen.burenchant.obtaining.ObtainingListener;
 import io.github.azenenen.burenchant.trigger.BlockListener;
 import io.github.azenenen.burenchant.trigger.CombatListener;
 import io.github.azenenen.burenchant.trigger.PassiveTask;
@@ -79,13 +80,15 @@ public class BurEnchantPlugin extends JavaPlugin {
         EnchantmentEngine engine = new EnchantmentEngine(types, registry, new CooldownService(System::nanoTime),
                 () -> ThreadLocalRandom.current().nextDouble(), activation -> new EnchantmentActivateEvent(
                         activation.context().player(), ApiImplementation.toKey(activation.definition().id()),
-                        activation.level()).callEvent(), debug, getLogger());
+                        activation.level(), activation.context().trigger()).callEvent(), debug, getLogger());
 
         menus = new MenuListener(this);
         listen(new CombatListener(engine));
         listen(new BlockListener(engine));
         listen(new PlayerListener(engine));
         listen(new ApplicationListener(configuration, registry, items));
+        listen(new ObtainingListener(this, configuration, registry, items,
+                () -> ThreadLocalRandom.current().nextDouble()));
         listen(prompts);
         listen(menus);
         listen(new Listener() {
@@ -101,8 +104,8 @@ public class BurEnchantPlugin extends JavaPlugin {
         BurEnchantCommand executor = new BurEnchantCommand(services, this::logReload);
         command.setExecutor(executor);
         command.setTabCompleter(executor);
-        getServer().getServicesManager().register(BurEnchantApi.class, new ApiImplementation(registry, items), this,
-                ServicePriority.Normal);
+        getServer().getServicesManager().register(BurEnchantApi.class,
+                new ApiImplementation(registry, items, engine::isActivating), this, ServicePriority.Normal);
         getLogger().info("Loaded " + registry.snapshot().all().size() + " enchantments.");
     }
 

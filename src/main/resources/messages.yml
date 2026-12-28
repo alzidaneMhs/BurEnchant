@@ -48,6 +48,9 @@ list:
   entry: "<name> <dark_gray><id></dark_gray><state>"
   disabled: " <red>(off)</red>"
 
+# Behind the name of enchantments that were added a short time ago.
+new-badge: " <green><bold>NEW</bold></green>"
+
 info:
   rarity: "<gray>Rarity: <white><value></white></gray>"
   category: "<gray>Category: <white><value></white></gray>"
@@ -60,10 +63,19 @@ info:
   effects: "<gray>Effects:</gray>"
   conflicts: "<gray>Not together with: <white><value></white></gray>"
   line: "<dark_gray>-</dark_gray> <white><value></white>"
+  sources: "<gray>Found in: <white><value></white></gray>"
   enabled: "<green>Turned on</green>"
   disabled: "<red>Turned off</red>"
 
+# Where players find an enchantment.
+source:
+  looting: "chest loot"
+  trading: "librarian trades"
+  enchanting-table: "enchanting table"
+  none: "nowhere, only from administrators"
+
 item:
+  not-sold: "<red>This book is not sold on this server.</red>"
   given: "<green>Gave <white><player></white> a book with <name>.</green>"
   applied: "<green>Applied <name>.</green>"
   removed: "<green>Removed <name>.</green>"
@@ -133,6 +145,9 @@ gui:
     search: "<yellow>Search</yellow>"
     search-hint: "<dark_gray>Right click: clear</dark_gray>"
     held: "<yellow>Only for the held item</yellow>"
+    source: "<yellow>Found in</yellow>"
+    new: "<yellow>Only new ones</yellow>"
+  source: "<yellow>Found in: <source></yellow>"
   detail:
     title: "Enchantment"
     technical: "<yellow>Technical view</yellow>"
@@ -142,6 +157,7 @@ gui:
     export: "<yellow>Export</yellow>"
     book: "<yellow>Get a book</yellow>"
     book-hint: "<dark_gray>Left click: level 1. Right click: highest level</dark_gray>"
+    source-off: "<red>Switched off for every enchantment in config.yml</red>"
   admin:
     title: "Administration"
     overview: "<gold>Overview</gold>"

@@ -1,6 +1,6 @@
 # Implementation status
 
-All parts of version 1 are written. `./gradlew build` passes with 144 automated tests, and the sources
+All parts of version 1 are written. `./gradlew build` passes with 164 automated tests, and the sources
 compile against the Paper 1.21, 1.21.4, 1.21.11 and 26.4.1 APIs. **The plugin has never run on a real
 server.** The tests use MockBukkit, which only imitates one.
 
@@ -14,6 +14,7 @@ server.** The tests use MockBukkit, which only imitates one.
 | Commands and permissions | Done | Yes |
 | Menus and editor | Done | Main paths: browse, create, validate, save, drafts, permissions, item theft |
 | Included enchantments | Done | All load; behavior tested for 11 |
+| Chest loot, librarians, enchanting table | Done | Yes, with imitated events |
 | API | Done | Yes |
 
 Behavior is tested for Inferno, Executioner, Featherfall, Phoenix, Swift, Durability Master, Vein Miner,
@@ -27,11 +28,12 @@ Auto Smelt and Telekinesis, and partly for Replant (only that it ignores other b
 4. Mine and harvest inside a protected region with the protection plugin you use.
 5. Die with a Soulbound item; replant grown crops; use Reflect and Chain Lightning between two players.
 6. Open the menus and look at texts, colors and icons.
-7. Watch the tick time with many players wearing passive enchantments.
+7. Open unopened chests, let villagers become librarians and use the enchanting table. With `chance: 100` in
+   `config.yml` it takes one try each.
+8. Watch the tick time with many players wearing passive enchantments.
 
 ## Known limitations
 
-- Enchantments come only from `/be give`, `/be apply` and the menu.
 - The grindstone does not remove these enchantments. Use `/be remove`.
 - The text on existing items is not updated when a definition is renamed; it changes the next time the item is enchanted.
 - `projectile_hit` uses the item held when the projectile hits, not when it was shot.

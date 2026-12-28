@@ -13,6 +13,11 @@ settings:
   category: MINING
   priority: 10
 
+obtaining:
+  looting: true
+  trading: true
+  enchanting-table: true
+
 targets:
   groups: [PICKAXES]
 

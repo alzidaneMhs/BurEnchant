@@ -13,6 +13,11 @@ settings:
   category: FARMING
   priority: 30
 
+obtaining:
+  looting: true
+  trading: true
+  enchanting-table: true
+
 targets:
   groups: [HOES]
 

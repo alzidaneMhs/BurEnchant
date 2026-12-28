@@ -85,6 +85,7 @@ class GameplayTest extends PluginTestBase {
             @EventHandler
             public void on(EnchantmentActivateEvent event) {
                 assertEquals("burenchant:inferno", event.getEnchantment().toString());
+                assertEquals("player_attack", event.getTrigger());
                 event.setCancelled(true);
             }
         }, plugin);

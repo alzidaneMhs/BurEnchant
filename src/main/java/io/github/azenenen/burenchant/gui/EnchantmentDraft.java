@@ -3,6 +3,7 @@ package io.github.azenenen.burenchant.gui;
 import io.github.azenenen.burenchant.core.TreeReader;
 import io.github.azenenen.burenchant.custom.DefinitionCodec;
 import io.github.azenenen.burenchant.definition.EnchantmentId;
+import io.github.azenenen.burenchant.definition.ObtainSource;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,6 +41,9 @@ public final class EnchantmentDraft {
         draft.set("settings", "rarity", "COMMON");
         draft.set("settings", "category", "COMBAT");
         draft.set("settings", "priority", 0);
+        for (ObtainSource source : ObtainSource.values()) {
+            draft.set("obtaining", source.key(), true);
+        }
         draft.set("targets", "groups", new ArrayList<>());
         draft.set("targets", "materials", new ArrayList<>());
         draft.set("activation", "trigger", "player_attack");

@@ -205,7 +205,7 @@ public final class BurEnchantCommand implements TabExecutor {
                 Placeholder.unparsed("pages", "" + pages));
         entries.stream().skip((page - 1L) * LIST_PAGE_SIZE).limit(LIST_PAGE_SIZE).forEach(entry ->
                 sender.sendMessage(services.messages().render(MessageKey.LIST_ENTRY,
-                        Placeholder.component("name", Descriptions.name(entry.definition())),
+                        Placeholder.component("name", Descriptions.nameWithBadge(services, entry.definition())),
                         Placeholder.unparsed("id", entry.definition().id().toString()),
                         Placeholder.component("state", entry.definition().enabled() ? Component.empty()
                                 : services.messages().render(MessageKey.LIST_DISABLED)))));
@@ -220,7 +220,7 @@ public final class BurEnchantCommand implements TabExecutor {
             Menus.details(services, player, definition.id());
             return;
         }
-        sender.sendMessage(Descriptions.name(definition));
+        sender.sendMessage(Descriptions.nameWithBadge(services, definition));
         Descriptions.details(services, definition).forEach(sender::sendMessage);
     }
 

@@ -33,4 +33,10 @@ public interface BurEnchantApi {
 
     /** Creates an enchanted book, or returns empty if the enchantment is unknown or the level out of range. */
     Optional<ItemStack> createBook(NamespacedKey id, int level);
+
+    /**
+     * Whether the effects of an enchantment are running right now. Events fired in the meantime, such
+     * as damage or broken blocks, come from the enchantment and not directly from the player.
+     */
+    boolean isActivating();
 }

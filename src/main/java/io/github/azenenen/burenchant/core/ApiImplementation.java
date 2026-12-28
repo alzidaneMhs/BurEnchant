@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 
@@ -19,10 +20,12 @@ public final class ApiImplementation implements BurEnchantApi {
 
     private final EnchantmentRegistry registry;
     private final EnchantmentItems items;
+    private final BooleanSupplier activating;
 
-    public ApiImplementation(EnchantmentRegistry registry, EnchantmentItems items) {
+    public ApiImplementation(EnchantmentRegistry registry, EnchantmentItems items, BooleanSupplier activating) {
         this.registry = registry;
         this.items = items;
+        this.activating = activating;
     }
 
     public static NamespacedKey toKey(EnchantmentId id) {
@@ -60,6 +63,11 @@ public final class ApiImplementation implements BurEnchantApi {
     public Optional<ItemStack> createBook(NamespacedKey id, int level) {
         return find(id).filter(definition -> level >= 1 && level <= definition.maxLevel())
                 .map(definition -> items.createBook(definition, level));
+    }
+
+    @Override
+    public boolean isActivating() {
+        return activating.getAsBoolean();
     }
 
     private Optional<EnchantmentDefinition> find(NamespacedKey id) {

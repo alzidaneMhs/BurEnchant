@@ -20,3 +20,54 @@ application:
 
 # How often worn items are checked for passive enchantments such as Swift.
 passive-interval-seconds: 2
+
+# How many days an added enchantment is marked as new in the menu and /be list.
+# 0 never marks any. What existed when the plugin first started is not new.
+new-days: 7
+
+# How players find enchantments in the world. Each source has its own switch.
+# Single enchantments can be left out of a source in their own file, or with the
+# buttons in the /be menu. Chances are in percent, from 0 to 100.
+obtaining:
+  # Books in chests that the game fills, such as dungeons and shipwrecks. Only
+  # affects chests nobody has opened yet.
+  looting:
+    enabled: true
+    # For each chest.
+    chance: 8
+    # Other chances for single loot tables. A * at the end covers every table
+    # that starts like that. Names: https://minecraft.wiki/w/Loot_table
+    chances:
+      chests/stronghold_library: 30
+      chests/end_city_treasure: 25
+      chests/ancient_city: 25
+      chests/bastion_treasure: 25
+      chests/woodland_mansion: 20
+      chests/village/*: 3
+      chests/spawn_bonus_chest: 0
+      chests/jungle_temple_dispenser: 0
+
+  # Librarians. Only affects offers they learn from now on. If this is switched
+  # off later, offers that already exist cannot be bought anymore.
+  trading:
+    enabled: true
+    # How often an enchanted book they would offer becomes one of ours.
+    chance: 30
+    # Emeralds for the most common and the rarest book, from 1 to 64.
+    min-price: 8
+    max-price: 64
+
+  # Enchanting an item or a book can add one of our enchantments on top.
+  enchanting-table:
+    enabled: true
+    chance: 15
+
+  # How often a rarity is chosen compared to the others. 0 is never.
+  rarity-weights:
+    COMMON: 40
+    UNCOMMON: 30
+    RARE: 20
+    EPIC: 10
+    LEGENDARY: 5
+    MYTHIC: 2
+    DIVINE: 1

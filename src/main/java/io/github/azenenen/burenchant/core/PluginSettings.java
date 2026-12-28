@@ -10,9 +10,11 @@ import org.bukkit.configuration.ConfigurationSection;
  * @param dragAndDrop    whether a book can be clicked onto an item in the inventory
  * @param costPerLevel   experience levels charged per enchantment level
  * @param passiveSeconds how often worn items are checked for passive enchantments
+ * @param newDays        how long an added enchantment is marked as new
+ * @param obtaining      how players find enchantments in the world
  */
 public record PluginSettings(boolean debug, boolean anvil, boolean dragAndDrop, int costPerLevel,
-                             int passiveSeconds) {
+                             int passiveSeconds, int newDays, ObtainingSettings obtaining) {
 
     static final int CONFIG_VERSION = 1;
 
@@ -26,7 +28,9 @@ public record PluginSettings(boolean debug, boolean anvil, boolean dragAndDrop, 
         int cost = application.integer("cost-per-level", 3, 0, 30);
         application.finish();
         int passive = root.integer("passive-interval-seconds", 2, 1, 60);
+        int newDays = root.integer("new-days", 7, 0, 365);
+        ObtainingSettings obtaining = ObtainingSettings.parse(root.section("obtaining"));
         root.finish();
-        return new PluginSettings(debug, anvil, dragAndDrop, cost, passive);
+        return new PluginSettings(debug, anvil, dragAndDrop, cost, passive, newDays, obtaining);
     }
 }

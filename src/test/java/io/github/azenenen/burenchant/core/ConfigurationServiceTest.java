@@ -64,6 +64,15 @@ class ConfigurationServiceTest {
         assertEquals(custom, Files.readString(data.resolve("config.yml")));
     }
 
+    /** Files from before a setting existed must behave like a new one. */
+    @Test
+    void missingSettingsEqualTheIncludedFile() throws IOException {
+        PluginSettings included = service.active().settings();
+        write("config.yml", "config-version: 1\n");
+        service.loadInitial();
+        assertEquals(included, service.active().settings());
+    }
+
     @Test
     void brokenFileAtStartupUsesItsDefaultsAndIsNotOverwritten() throws IOException {
         String broken = "debug: [true\n";

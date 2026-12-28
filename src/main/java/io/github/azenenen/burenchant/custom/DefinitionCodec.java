@@ -8,6 +8,7 @@ import io.github.azenenen.burenchant.definition.ConditionNode;
 import io.github.azenenen.burenchant.definition.CooldownScope;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
 import io.github.azenenen.burenchant.definition.EnchantmentId;
+import io.github.azenenen.burenchant.definition.ObtainSource;
 import io.github.azenenen.burenchant.definition.Parameter;
 import io.github.azenenen.burenchant.definition.Rarity;
 import io.github.azenenen.burenchant.definition.ScaledValue;
@@ -87,6 +88,7 @@ public final class DefinitionCodec {
         int priority = settings.integer("priority", 0, -1000, 1000);
         settings.finish();
 
+        Set<ObtainSource> sources = readSources(root.section("obtaining"));
         Targets targets = readTargets(root.section("targets"));
 
         TreeReader activation = root.section("activation");
@@ -114,7 +116,7 @@ public final class DefinitionCodec {
             return null;
         }
         return new EnchantmentDefinition(id, name, description, enabled, maxLevel, rarity, category, priority,
-                targets, triggerId, chance, duration, scope, allowChain, conditions, effects, conflicts);
+                sources, targets, triggerId, chance, duration, scope, allowChain, conditions, effects, conflicts);
     }
 
     private static EnchantmentId readId(TreeReader root) {
@@ -127,6 +129,18 @@ public final class DefinitionCodec {
             }
         }
         return null;
+    }
+
+    /** A missing entry counts as allowed, so that files from before this setting keep working. */
+    private static Set<ObtainSource> readSources(TreeReader reader) {
+        Set<ObtainSource> sources = EnumSet.noneOf(ObtainSource.class);
+        for (ObtainSource source : ObtainSource.values()) {
+            if (reader.bool(source.key(), true)) {
+                sources.add(source);
+            }
+        }
+        reader.finish();
+        return sources;
     }
 
     private static Targets readTargets(TreeReader reader) {
@@ -390,6 +404,12 @@ public final class DefinitionCodec {
         settings.put("category", definition.category().name());
         settings.put("priority", definition.priority());
         root.put("settings", settings);
+
+        Map<String, Object> obtaining = new LinkedHashMap<>();
+        for (ObtainSource source : ObtainSource.values()) {
+            obtaining.put(source.key(), definition.sources().contains(source));
+        }
+        root.put("obtaining", obtaining);
 
         Map<String, Object> targets = new LinkedHashMap<>();
         targets.put("groups", names(definition.targets().groups()));

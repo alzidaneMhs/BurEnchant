@@ -13,6 +13,40 @@ Apply changes with `/be reload`.
 | `application.drag-and-drop` | true/false | `true` | Click a book onto an item in the inventory. |
 | `application.cost-per-level` | whole number | `3` | Experience levels per level of the resulting enchantment. |
 | `passive-interval-seconds` | whole number | `2` | How often worn items are checked for passive enchantments. |
+| `new-days` | 0 to 365 | `7` | How many days an added enchantment is marked as new in the menu and `/be list`. `first-seen.yml` stores when each one appeared; what was there on the first start is not new. |
+
+### Finding enchantments in the world
+
+| Key below `obtaining` | Type | Default | Meaning |
+|---|---|---|---|
+| `looting.enabled` | true/false | `true` | Books in chests that the game fills. |
+| `looting.chance` | percent | `8` | Chance for each chest. |
+| `looting.chances` | list of table: percent | see file | Other chances for single loot tables. `chests/village/*` covers every village chest. |
+| `trading.enabled` | true/false | `true` | Librarians sell books. |
+| `trading.chance` | percent | `30` | How often an enchanted book they would offer becomes one of ours. |
+| `trading.min-price`, `max-price` | 1 to 64 | `8`, `64` | Emeralds for the most common and the rarest book. A normal book is needed as well. |
+| `enchanting-table.enabled` | true/false | `true` | Enchanting an item or book can add one of our enchantments. |
+| `enchanting-table.chance` | percent | `15` | Chance for each time something is enchanted. |
+| `rarity-weights.<RARITY>` | 0 to 1000 | 40 to 1 | How often a rarity is chosen compared to the others. 0 is never. |
+
+A single enchantment can be left out of a source in its own file, or with the three buttons in its menu
+(`/be info <id>`, needs the permission to edit). A missing entry counts as `true`:
+
+```yaml
+obtaining:
+  looting: true
+  trading: false
+  enchanting-table: true
+```
+
+An enchantment is only found where both the server and its own file allow it.
+
+- Chests that were already opened do not change. Pots, dispensers, trial vaults and fishing give no books.
+- Villagers only learn new offers when they become a librarian or reach a new level. Offers they already
+  have stay visible after `trading` is switched off, but can no longer be bought.
+- The enchanting table does not show our enchantment beforehand. Offers for fewer levels give lower levels.
+- Files from before this version have no `obtaining` section and use the defaults above. To get the section
+  with its comments, rename `config.yml`, run `/be reload` and copy your old values over.
 
 ## messages.yml
 
@@ -55,6 +89,7 @@ settings:
   rarity: EPIC
   category: COMBAT
   priority: 0                 # higher runs first
+obtaining: {looting: true, trading: true, enchanting-table: false}
 targets:
   groups: [SWORDS]
   materials: [MACE]

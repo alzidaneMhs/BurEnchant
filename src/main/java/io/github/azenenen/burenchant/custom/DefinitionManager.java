@@ -6,6 +6,7 @@ import io.github.azenenen.burenchant.core.ConfigurationService.ReloadResult;
 import io.github.azenenen.burenchant.core.TreeReader;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
 import io.github.azenenen.burenchant.definition.EnchantmentId;
+import io.github.azenenen.burenchant.definition.ObtainSource;
 import io.github.azenenen.burenchant.engine.EnchantmentRegistry;
 import io.github.azenenen.burenchant.engine.RegisteredEnchantment;
 import io.github.azenenen.burenchant.engine.RegistrySnapshot;
@@ -17,6 +18,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -51,6 +53,7 @@ public final class DefinitionManager {
     private final Function<String, InputStream> bundledResources;
     private final DefinitionCodec codec;
     private final EnchantmentRegistry registry;
+    private final FirstSeen firstSeen;
     private Instant lastLoad;
     private List<ConfigIssue> lastIssues = List.of();
 
@@ -62,6 +65,7 @@ public final class DefinitionManager {
         this.bundledResources = bundledResources;
         this.codec = codec;
         this.registry = registry;
+        this.firstSeen = new FirstSeen(dataDirectory.resolve("first-seen.yml"));
     }
 
     /** Time of the last successful load. */
@@ -74,12 +78,17 @@ public final class DefinitionManager {
         return lastIssues;
     }
 
+    /** Whether the enchantment was added to this server within the last days. */
+    public boolean isNew(EnchantmentId id, int days) {
+        return firstSeen.of(id).isAfter(Instant.now().minus(Duration.ofDays(days)));
+    }
+
     /** Loads everything that is valid. Files with errors are skipped and reported. */
     public List<ConfigIssue> loadInitial() throws IOException {
         createMissingFiles();
         Candidate candidate = readAll();
         activate(candidate);
-        return candidate.issues();
+        return lastIssues;
     }
 
     /** Replaces the active enchantments only if no file has an error. */
@@ -97,7 +106,7 @@ public final class DefinitionManager {
             return new ReloadResult(false, candidate.issues());
         }
         activate(candidate);
-        return new ReloadResult(true, candidate.issues());
+        return new ReloadResult(true, lastIssues);
     }
 
     /** Checks the files without changing anything. */
@@ -122,6 +131,7 @@ public final class DefinitionManager {
         }
         writeSafely(file, toYaml(definition));
         registry.replace(registry.snapshot().with(new RegisteredEnchantment(definition, file, false)));
+        firstSeen.update(ids(registry.snapshot()));
     }
 
     /** Where {@link #save} writes the enchantment, relative to the plugin folder. */
@@ -134,15 +144,24 @@ public final class DefinitionManager {
                 .orElseGet(() -> customDirectory.resolve(fileName(id)));
     }
 
-    /** Changes only the {@code enabled} flag in the file, so comments and layout stay. */
     public void setEnabled(RegisteredEnchantment entry, boolean enabled) throws IOException {
+        setFlag(entry, "settings.enabled", enabled);
+    }
+
+    public void setObtainable(RegisteredEnchantment entry, ObtainSource source, boolean obtainable)
+            throws IOException {
+        setFlag(entry, "obtaining." + source.key(), obtainable);
+    }
+
+    /** Changes only this value in the file, so comments and layout stay. */
+    private void setFlag(RegisteredEnchantment entry, String path, boolean value) throws IOException {
         YamlConfiguration yaml;
         try {
             yaml = ConfigurationService.parseYaml(Files.readString(entry.file()));
         } catch (InvalidConfigurationException exception) {
             throw new IOException(entry.file().getFileName() + " is not valid YAML", exception);
         }
-        yaml.set("settings.enabled", enabled);
+        yaml.set(path, value);
         String text = yaml.saveToString();
         List<ConfigIssue> issues = new ArrayList<>();
         EnchantmentDefinition changed = codec.read(TreeReader.toTree(yaml), relative(entry.file()), issues);
@@ -161,6 +180,7 @@ public final class DefinitionManager {
         backUp(entry.file());
         Files.deleteIfExists(entry.file());
         registry.replace(registry.snapshot().without(entry.definition().id()));
+        firstSeen.forget(entry.definition().id());
     }
 
     /** Returns the file, relative to the plugin folder. */
@@ -202,7 +222,18 @@ public final class DefinitionManager {
     private void activate(Candidate candidate) {
         registry.replace(candidate.snapshot());
         lastIssues = candidate.issues();
+        try {
+            firstSeen.update(ids(candidate.snapshot()));
+        } catch (IOException exception) {
+            List<ConfigIssue> issues = new ArrayList<>(lastIssues);
+            issues.add(ConfigIssue.warning("first-seen.yml", "", "cannot be written: " + exception));
+            lastIssues = List.copyOf(issues);
+        }
         lastLoad = Instant.now();
+    }
+
+    private static List<EnchantmentId> ids(RegistrySnapshot snapshot) {
+        return snapshot.all().stream().map(entry -> entry.definition().id()).toList();
     }
 
     private void createMissingFiles() throws IOException {
@@ -285,7 +316,7 @@ public final class DefinitionManager {
     }
 
     /** Writes a temporary file first, so a crash never leaves a half-written definition. */
-    private static void writeSafely(Path file, String text) throws IOException {
+    static void writeSafely(Path file, String text) throws IOException {
         Files.createDirectories(file.getParent());
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Files.writeString(temporary, text);
