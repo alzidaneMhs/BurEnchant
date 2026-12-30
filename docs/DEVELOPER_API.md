@@ -20,3 +20,8 @@ Map<NamespacedKey, Integer> levels = api.enchantmentsOn(sword);
   enchantment from those the player caused directly.
 
 Registering your own triggers, conditions or effects is not possible yet.
+
+## Together with BurCore
+
+If BurCore is installed, BurEnchant announces `BurEnchantApi` in the version 1.0.0 and tells BurCore which enchantments are on the weapon of a hit. Other
+plugins can then use both without checking for BurEnchant themselves. It does not change damage through BurCore.

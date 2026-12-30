@@ -11,6 +11,7 @@ Enchantment library and custom enchantment framework for Paper and Purpur server
 - Create your own in a menu or in YAML, from triggers, conditions and effects.
 - Books, anvil and drag-and-drop application.
 - Found in chests, sold by librarians and given by the enchanting table. Each can be switched on or off.
+- Works on its own. With BurCore, other plugins know which enchantments take part in a hit.
 - Safe reload: a mistake in any file changes nothing and is reported with its location.
 
 ## Quick start

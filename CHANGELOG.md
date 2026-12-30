@@ -14,4 +14,5 @@
 - Filter by where an enchantment is found, and a badge for enchantments that were added recently.
 - Menus for players and administrators, and the `/burenchant` (`/be`) commands.
 - Validation with exact locations and all-or-nothing reload.
+- Connects to BurCore, if it is installed, and tells it which enchantments are on the weapon of a hit.
 - API for other plugins, used by the weapon plugin Akashic.

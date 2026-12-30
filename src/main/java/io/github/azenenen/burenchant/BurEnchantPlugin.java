@@ -23,6 +23,7 @@ import io.github.azenenen.burenchant.engine.EnchantmentRegistry;
 import io.github.azenenen.burenchant.gui.ChatPrompts;
 import io.github.azenenen.burenchant.gui.DraftStore;
 import io.github.azenenen.burenchant.gui.MenuListener;
+import io.github.azenenen.burenchant.hook.BurCoreHook;
 import io.github.azenenen.burenchant.item.ApplicationListener;
 import io.github.azenenen.burenchant.item.EnchantmentItems;
 import io.github.azenenen.burenchant.obtaining.ObtainingListener;
@@ -127,7 +128,23 @@ public class BurEnchantPlugin extends JavaPlugin {
         command.setTabCompleter(executor);
         getServer().getServicesManager().register(BurEnchantApi.class,
                 new ApiImplementation(registry, items, engine::isActivating), this, ServicePriority.Normal);
+        connectBurCore(registry);
         getLogger().info("Loaded " + registry.snapshot().all().size() + " enchantments.");
+    }
+
+    private void connectBurCore(EnchantmentRegistry registry) {
+        if (!getServer().getPluginManager().isPluginEnabled("BurCore")) {
+            return;
+        }
+        try {
+            if (BurCoreHook.connect(this, registry)) {
+                getLogger().info("Connected to BurCore.");
+            } else {
+                getLogger().warning("This version of BurCore does not fit. BurEnchant works without it.");
+            }
+        } catch (LinkageError | RuntimeException error) {
+            getLogger().log(Level.WARNING, "Could not connect to BurCore. BurEnchant works without it.", error);
+        }
     }
 
     /** Bukkit removes listeners, tasks and services itself. */

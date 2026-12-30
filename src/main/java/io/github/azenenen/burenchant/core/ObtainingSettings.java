@@ -76,7 +76,7 @@ public record ObtainingSettings(Set<ObtainSource> enabled, double lootChance, Ma
         trading.finish();
 
         TreeReader table = source(root, ObtainSource.ENCHANTING_TABLE, enabled);
-        double tableChance = table.number("chance", 15, 0, 100);
+        double tableChance = table.number("chance", 35, 0, 100);
         table.finish();
 
         TreeReader weightReader = root.section("rarity-weights");

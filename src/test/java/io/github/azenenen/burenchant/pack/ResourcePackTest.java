@@ -15,13 +15,16 @@ import io.github.azenenen.burenchant.definition.Rarity;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
 import javax.imageio.ImageIO;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -189,6 +192,26 @@ class ResourcePackTest extends PluginTestBase {
         player.setOp(true);
         assertTrue(openMenu("be").startsWith("\uE000" + Background.MAIN_ADMIN.letter()));
         loads(ResourcePack.ID, Status.DISCARDED);
+        assertEquals("BurEnchant", openMenu("be"));
+    }
+
+    @Test
+    void thePackMayBePartOfTheOneFromResourcePackManager() throws IOException {
+        Path merged = plugin.getDataFolder().toPath().resolveSibling(ResourcePack.MERGED_FILE);
+        loads(ResourcePack.MERGED_ID, Status.SUCCESSFULLY_LOADED);
+        assertEquals("BurEnchant", openMenu("be"), "nothing merged");
+        Files.createDirectories(merged.getParent());
+        try (ZipOutputStream other = new ZipOutputStream(Files.newOutputStream(merged))) {
+            other.putNextEntry(new ZipEntry("pack.mcmeta"));
+        }
+        loads(ResourcePack.MERGED_ID, Status.SUCCESSFULLY_LOADED);
+        assertEquals("BurEnchant", openMenu("be"), "merged without our pack");
+        Files.copy(file(ResourcePack.FILE), merged, StandardCopyOption.REPLACE_EXISTING);
+        loads(ResourcePack.MERGED_ID, Status.SUCCESSFULLY_LOADED);
+        assertTrue(openMenu("be").startsWith("\uE000"));
+        loads(ResourcePack.ID, Status.DECLINED);
+        assertTrue(openMenu("be").startsWith("\uE000"), "still has the merged one");
+        loads(ResourcePack.MERGED_ID, Status.DISCARDED);
         assertEquals("BurEnchant", openMenu("be"));
     }
 

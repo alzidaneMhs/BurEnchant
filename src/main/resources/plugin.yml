@@ -3,6 +3,7 @@ version: '${version}'
 main: io.github.azenenen.burenchant.BurEnchantPlugin
 api-version: '1.21'
 description: Enchantment library and custom enchantment framework.
+softdepend: [BurCore]
 
 commands:
   burenchant:

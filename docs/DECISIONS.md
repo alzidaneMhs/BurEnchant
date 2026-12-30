@@ -10,7 +10,7 @@
 | Build JDK | 25 |
 | Gradle | 9.9.4 (wrapper, checksum pinned) |
 | Main class | `io.github.azenenen.burenchant.BurEnchantPlugin` |
-| Dependencies | None at runtime. JUnit, MockBukkit and ByteBuddy for tests only. All versions pinned in `gradle.properties`. |
+| Dependencies | None at runtime. BurCore is optional and only compiled against, with `libs/burcore-api-1.0.0.jar`. JUnit, MockBukkit and ByteBuddy for tests only. All versions pinned in `gradle.properties`. |
 
 MockBukkit 4.15.0 is the last release built for the 1.21.1 API. Its own ByteBuddy does not support
 Java 25, so a newer one is pinned for the tests.

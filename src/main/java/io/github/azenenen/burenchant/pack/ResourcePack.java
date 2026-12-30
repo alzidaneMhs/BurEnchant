@@ -10,13 +10,16 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.zip.ZipFile;
 import net.kyori.adventure.resource.ResourcePackInfo;
 import net.kyori.adventure.resource.ResourcePackRequest;
 import net.kyori.adventure.text.Component;
@@ -36,12 +39,20 @@ public final class ResourcePack implements Listener {
     /** Lets players keep other packs of the server, such as that of Akashic, at the same time. */
     static final UUID ID = UUID.fromString("b7c1f3d2-58e4-4c0b-9a6d-2f7e81d045c9");
 
+    /** The plugin ResourcePackManager merges the packs of all plugins into one, which always has this ID. */
+    static final UUID MERGED_ID = UUID.fromString("a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d");
+    static final String MERGED_FILE = "ResourcePackManager/output/ResourcePackManager_RSP.zip";
+    /** Found in every pack that includes this one. */
+    private static final String MARK = "assets/burenchant/font/menu.json";
+
     private static final int FIRST_BOOK = 861001;
 
     private final ConfigurationService configuration;
     private final Logger logger;
-    private final Set<UUID> users = new HashSet<>();
+    /** The packs with our pictures that each player has loaded. */
+    private final Map<UUID, Set<UUID>> users = new HashMap<>();
     private String includedHash = "";
+    private Path merged;
 
     public ResourcePack(ConfigurationService configuration, Logger logger) {
         this.configuration = configuration;
@@ -64,6 +75,7 @@ public final class ResourcePack implements Listener {
 
     /** Writes the included pack, replacing one of an older plugin version. */
     public void extract(Path folder, Function<String, InputStream> bundled) {
+        merged = folder.resolveSibling(MERGED_FILE);
         try (InputStream stream = bundled.apply(FILE)) {
             if (stream == null) {
                 logger.warning(FILE + " is missing from the plugin JAR");
@@ -82,7 +94,7 @@ public final class ResourcePack implements Listener {
 
     public boolean isUsedBy(Player player) {
         return switch (settings().menus()) {
-            case AUTO -> users.contains(player.getUniqueId());
+            case AUTO -> users.containsKey(player.getUniqueId());
             case ALWAYS -> true;
             case NEVER -> false;
         };
@@ -116,13 +128,32 @@ public final class ResourcePack implements Listener {
 
     @EventHandler
     public void onStatus(PlayerResourcePackStatusEvent event) {
-        if (!ID.equals(event.getID())) {
+        UUID pack = event.getID();
+        if (!ID.equals(pack) && !MERGED_ID.equals(pack)) {
             return;
         }
-        if (event.getStatus() == Status.SUCCESSFULLY_LOADED) {
-            users.add(event.getPlayer().getUniqueId());
-        } else {
-            users.remove(event.getPlayer().getUniqueId());
+        boolean loaded = event.getStatus() == Status.SUCCESSFULLY_LOADED && (ID.equals(pack) || isMerged());
+        users.compute(event.getPlayer().getUniqueId(), (player, before) -> {
+            Set<UUID> packs = before == null ? new HashSet<>() : before;
+            if (loaded) {
+                packs.add(pack);
+            } else {
+                packs.remove(pack);
+            }
+            return packs.isEmpty() ? null : packs;
+        });
+    }
+
+    /** Whether the administrator gave our pack to ResourcePackManager. */
+    private boolean isMerged() {
+        if (merged == null || Files.notExists(merged)) {
+            return false;
+        }
+        try (ZipFile zip = new ZipFile(merged.toFile())) {
+            return zip.getEntry(MARK) != null;
+        } catch (IOException exception) {
+            logger.log(Level.WARNING, "Could not read " + merged, exception);
+            return false;
         }
     }
 

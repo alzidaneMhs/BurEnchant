@@ -1,6 +1,6 @@
 # Implementation status
 
-All parts of version 1 are written. `./gradlew build` passes with 231 automated tests, and the sources
+All parts of version 1 are written. `./gradlew build` passes with 232 automated tests, and the sources
 compile against the Paper 1.21, 1.21.4, 1.21.11 and 26.4.1 APIs. **The plugin has never run on a real
 server.** The tests use MockBukkit, which only imitates one.
 

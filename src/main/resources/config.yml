@@ -60,7 +60,8 @@ obtaining:
   # Enchanting an item or a book can add one of our enchantments on top.
   enchanting-table:
     enabled: true
-    chance: 15
+    # For each time something is enchanted.
+    chance: 35
 
   # Where each rarity can be found, no matter what the settings above say:
   #   COMMON, RARE, EPIC   chests, librarians and the enchanting table
@@ -96,7 +97,8 @@ resource-pack:
   # Whether players who say no have to leave.
   required: false
   # Who sees the menus with pictures:
-  #   AUTO    players who loaded the pack from the link above
+  #   AUTO    players who loaded the pack from the link above, or from the plugin
+  #           ResourcePackManager
   #   ALWAYS  everybody. For servers that send the pack in another way. Players
   #           without it see broken titles and wrong buttons
   #   NEVER   nobody

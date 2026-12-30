@@ -12,6 +12,8 @@ repositories {
 
 dependencies {
     compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
+    // Optional at runtime, and never packaged. Only the package hook may use it.
+    compileOnly files('libs/burcore-api-1.0.0.jar')
 
     testImplementation platform("org.junit:junit-bom:${junitVersion}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -83,7 +85,7 @@ def compatibilityTasks = compatibilityApis.collect { suffix, apiVersion ->
         description = "Compiles the main sources against Paper API ${apiVersion}."
         group = 'verification'
         source = sourceSets.main.java
-        classpath = api
+        classpath = api + files('libs/burcore-api-1.0.0.jar')
         destinationDirectory = layout.buildDirectory.dir("compatibility/${suffix}")
     }
 }

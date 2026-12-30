@@ -28,9 +28,12 @@ set the link here. Packs of other plugins stay loaded, unless they change the en
 | `url` | link | empty | Players are asked to load the pack from here when they join. Empty: nothing is sent. |
 | `sha1` | 40 digits | empty | Of the file behind the link. Empty: that of the included pack. |
 | `required` | true/false | `false` | Players who say no have to leave. |
-| `menus` | `AUTO`, `ALWAYS`, `NEVER` | `AUTO` | Who sees the menus with pictures. `AUTO`: players who loaded the pack from the link. `ALWAYS`: for servers that send the pack in another way, for example inside their own one. |
+| `menus` | `AUTO`, `ALWAYS`, `NEVER` | `AUTO` | Who sees the menus with pictures. `AUTO`: players who loaded the pack from the link or through ResourcePackManager. `ALWAYS`: for servers that send the pack in another way, for example inside their own one. |
 
-Upload the new file after updating the plugin, or the hash no longer fits and players cannot load it.
+With the plugin ResourcePackManager, leave `url` empty, put the file into `plugins/ResourcePackManager/mixer/` and
+run `/rspm reload`. Players get the new pack when they join again.
+
+Upload or copy the new file after updating the plugin, or the hash no longer fits and players cannot load it.
 
 To change the pictures, edit `tools/textures.py` or the files in `resourcepack/` and build the plugin.
 
@@ -45,7 +48,7 @@ To change the pictures, edit `tools/textures.py` or the files in `resourcepack/`
 | `trading.chance` | percent | `30` | How often an enchanted book they would offer becomes one of ours. |
 | `trading.min-price`, `max-price` | 1 to 64 | `8`, `64` | Emeralds for the most common and the rarest book. A normal book is needed as well. |
 | `enchanting-table.enabled` | true/false | `true` | Enchanting an item or book can add one of our enchantments. |
-| `enchanting-table.chance` | percent | `15` | Chance for each time something is enchanted. |
+| `enchanting-table.chance` | percent | `35` | Chance for each time something is enchanted. |
 | `rarity-weights.<RARITY>` | 0 to 1000 | 50, 28, 14, 6, 2 | How often a rarity is chosen compared to the others. 0 is never. |
 | `vanilla.enabled` | true/false | `true` | Whether the rules below also apply to the enchantments of the game itself. |
 | `vanilla.rarities.<RARITY>` | list of names | see file | Rarities of the game's enchantments. All others are `COMMON`. |
