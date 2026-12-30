@@ -1,0 +1,41 @@
+schema-version: 1
+id: burenchant:mana_shield
+
+display:
+  name: "<blue>Mana Shield"
+  description:
+    - "<gray>Your experience absorbs a part of the damage."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: SAINT
+  category: MAGIC
+  priority: -10
+
+obtaining:
+  looting: true
+  trading: true
+  enchanting-table: false
+
+targets:
+  groups: [CHESTPLATES]
+
+activation:
+  trigger: player_damaged
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: experience_level_at_least
+      level: 1
+
+effects:
+  - type: mana_shield
+    percent: {base: 10, per-level: 10}
+    max: 10
+    cost-per-damage: 3

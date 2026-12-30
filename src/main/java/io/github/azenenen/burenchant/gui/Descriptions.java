@@ -12,6 +12,7 @@ import io.github.azenenen.burenchant.definition.Targets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.function.DoubleFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -48,7 +49,9 @@ public final class Descriptions {
         definition.description().forEach(line -> lines.add(Text.item(line)));
         lines.add(line(services, MessageKey.INFO_RARITY, definition.rarity().name()));
         lines.add(line(services, MessageKey.INFO_CATEGORY, definition.category().name()));
-        lines.add(line(services, MessageKey.INFO_MAX_LEVEL, Text.level(definition.maxLevel())));
+        if (definition.maxLevel() > 1) {
+            lines.add(line(services, MessageKey.INFO_MAX_LEVEL, Text.level(definition.maxLevel())));
+        }
         return lines;
     }
 
@@ -74,11 +77,11 @@ public final class Descriptions {
         lines.add(messages.render(MessageKey.INFO_EFFECTS));
         definition.effects().forEach(effect -> lines.add(line(services, MessageKey.INFO_LINE,
                 services.types().effects().find(effect.type()).description())));
-        if (!definition.conflicts().isEmpty()) {
-            lines.add(line(services, MessageKey.INFO_CONFLICTS, definition.conflicts().stream().sorted()
-                    .map(id -> services.registry().snapshot().definition(id)
-                            .map(other -> Text.plain(other.displayName())).orElse(id.toString()))
-                    .collect(Collectors.joining(", "))));
+        String conflicts = definition.conflicts().stream().sorted()
+                .flatMap(id -> services.registry().snapshot().definition(id).stream())
+                .map(other -> Text.plain(other.displayName())).collect(Collectors.joining(", "));
+        if (!conflicts.isEmpty()) {
+            lines.add(line(services, MessageKey.INFO_CONFLICTS, conflicts));
         }
         lines.add(services.messages().render(MessageKey.INFO_SOURCES,
                 Placeholder.component("value", sources(services, definition))));
@@ -86,8 +89,14 @@ public final class Descriptions {
     }
 
     private static Component sources(Services services, EnchantmentDefinition definition) {
-        List<Component> names = Arrays.stream(ObtainSource.values())
+        return sources(services, Arrays.stream(ObtainSource.values())
                 .filter(source -> services.configuration().active().settings().obtaining().allows(source, definition))
+                .collect(Collectors.toSet()));
+    }
+
+    /** The names of the places, always in the same order. */
+    public static Component sources(Services services, Set<ObtainSource> sources) {
+        List<Component> names = Arrays.stream(ObtainSource.values()).filter(sources::contains)
                 .map(source -> source(services, source)).toList();
         return names.isEmpty() ? services.messages().render(MessageKey.SOURCE_NONE)
                 : Component.join(JoinConfiguration.commas(true), names);
@@ -111,7 +120,7 @@ public final class Descriptions {
 
     static String targets(Targets targets) {
         return Stream.concat(targets.groups().stream(), targets.materials().stream())
-                .map(Enum::name).collect(Collectors.joining(", "));
+                .map(target -> Text.words(target.name())).collect(Collectors.joining(", "));
     }
 
     private static String range(ScaledValue value, int maxLevel, DoubleFunction<String> format) {

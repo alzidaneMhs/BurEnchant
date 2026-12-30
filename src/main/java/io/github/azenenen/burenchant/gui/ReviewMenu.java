@@ -4,6 +4,7 @@ import io.github.azenenen.burenchant.core.ConfigIssue;
 import io.github.azenenen.burenchant.core.MessageKey;
 import io.github.azenenen.burenchant.core.Services;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
+import io.github.azenenen.burenchant.pack.Icon;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +41,7 @@ final class ReviewMenu extends EditorPart {
         for (int i = 0; i < issues.size() && i < MAX_ISSUES; i++) {
             show(FIRST_ISSUE + i, IssueIcons.of(issues.get(i)));
         }
-        button(27, icon(Material.ARROW, text(MessageKey.GUI_BACK)),
+        button(27, icon(Icon.BACK, text(MessageKey.GUI_BACK)),
                 click -> new EditorMenu(services, player, draft).open());
     }
 

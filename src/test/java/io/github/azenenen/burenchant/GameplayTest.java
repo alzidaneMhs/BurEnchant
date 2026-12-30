@@ -8,9 +8,12 @@ import io.github.azenenen.burenchant.api.BurEnchantApi;
 import io.github.azenenen.burenchant.api.EnchantmentActivateEvent;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Warden;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -102,6 +105,32 @@ class GameplayTest extends PluginTestBase {
     }
 
     @Test
+    void bossSlayerOnlyHurtsBossesMore() {
+        player.getInventory().setItemInMainHand(enchanted(Material.DIAMOND_SWORD, "boss_slayer", 3));
+        assertEquals(10, attack(10).getDamage());
+        zombie = player.getWorld().spawn(player.getLocation(), Warden.class);
+        assertEquals(15.5, attack(10).getDamage(), 1e-9);
+    }
+
+    @Test
+    void removedEnchantmentsAreMovedToTheBackups() throws IOException {
+        for (String name : List.of("soulbound", "void_walker", "phoenix", "frost_nova", "timber")) {
+            Files.writeString(file("enchantments/builtin/" + name + ".yml"),
+                    Files.readString(file("enchantments/builtin/inferno.yml")).replace("burenchant:inferno",
+                            "burenchant:" + name));
+        }
+        Files.writeString(file("enchantments/builtin/last_stand.yml"), "conflicts: [burenchant:phoenix]\n",
+                StandardOpenOption.APPEND);
+        player.setOp(true);
+        String answer = run("be reload");
+        assertTrue(answer.contains("Reloaded. 57") && !answer.contains("phoenix"), answer);
+        assertFalse(Files.exists(file("enchantments/builtin/soulbound.yml")));
+        try (var backups = Files.list(file("backups"))) {
+            assertEquals(5, backups.count());
+        }
+    }
+
+    @Test
     void featherfallOnlyReducesFallDamage() {
         player.getInventory().setBoots(enchanted(Material.IRON_BOOTS, "featherfall", 4));
         assertEquals(4, hurtPlayer(DamageCause.FALL, 10).getDamage(), 1e-9);
@@ -109,8 +138,19 @@ class GameplayTest extends PluginTestBase {
     }
 
     @Test
-    void phoenixSavesOnceButNotFromTheVoid() {
-        player.getInventory().setChestplate(enchanted(Material.IRON_CHESTPLATE, "phoenix", 1));
+    void deathCanBePreventedButNotInTheVoid() throws IOException {
+        Files.writeString(file("enchantments/custom/saved.yml"), """
+                schema-version: 1
+                id: burenchant:saved
+                display: {name: Saved}
+                settings: {max-level: 1}
+                targets: {groups: [CHESTPLATES]}
+                activation: {trigger: fatal_damage, cooldown: {duration-ticks: 1000}}
+                effects: [{type: prevent_death, health: 6}]
+                """);
+        player.setOp(true);
+        assertTrue(run("be reload").contains("Reloaded"));
+        player.getInventory().setChestplate(enchanted(Material.IRON_CHESTPLATE, "saved", 1));
         assertFalse(hurtPlayer(DamageCause.CONTACT, 3).isCancelled());
         assertFalse(hurtPlayer(DamageCause.VOID, 100).isCancelled());
         assertTrue(hurtPlayer(DamageCause.CONTACT, 100).isCancelled());

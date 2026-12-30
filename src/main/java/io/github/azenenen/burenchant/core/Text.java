@@ -1,6 +1,9 @@
 package io.github.azenenen.burenchant.core;
 
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -13,6 +16,13 @@ public final class Text {
 
     private static final Pattern LEGACY_CODE = Pattern.compile("&[0-9a-fk-orA-FK-OR]");
     private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+
+    /** {@code FISHING_RODS} becomes "Fishing Rods". */
+    public static String words(String name) {
+        return Arrays.stream(name.toLowerCase(Locale.ROOT).split("_"))
+                .map(word -> word.isEmpty() ? word : Character.toUpperCase(word.charAt(0)) + word.substring(1))
+                .collect(Collectors.joining(" "));
+    }
 
     private Text() {
     }

@@ -10,6 +10,7 @@ import io.github.azenenen.burenchant.definition.ObtainSource;
 import io.github.azenenen.burenchant.definition.Parameter;
 import io.github.azenenen.burenchant.definition.Rarity;
 import io.github.azenenen.burenchant.engine.TriggerType;
+import io.github.azenenen.burenchant.pack.Icon;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -36,10 +37,10 @@ final class EditorMenu extends EditorPart {
         drawIdentity();
         drawBehavior();
         drawActivation();
-        button(36, icon(Material.ARROW, text(MessageKey.GUI_BACK)), click -> leave());
+        button(36, icon(Icon.BACK, text(MessageKey.GUI_BACK)), click -> leave());
         button(40, icon(Material.EMERALD_BLOCK, text(MessageKey.EDITOR_REVIEW)),
                 click -> new ReviewMenu(services, player, draft).open());
-        button(44, icon(Material.BARRIER, text(MessageKey.GUI_CLOSE)), click -> {
+        button(44, icon(Icon.CLOSE, text(MessageKey.GUI_CLOSE)), click -> {
             player.closeInventory();
             onClosed();
         });

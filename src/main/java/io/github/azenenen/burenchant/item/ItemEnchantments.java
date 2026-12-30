@@ -1,6 +1,7 @@
 package io.github.azenenen.burenchant.item;
 
 import io.github.azenenen.burenchant.definition.EnchantmentId;
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.Collections;
 import java.util.Map;
 import java.util.TreeMap;
@@ -35,15 +36,12 @@ public final class ItemEnchantments {
 
     /** Never fails: data from a newer plugin version or damaged entries are treated as absent. */
     public static ItemData read(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) {
-            return NONE;
-        }
-        return read(item.getItemMeta());
+        // Read without the item meta, which would copy the whole item for every hit and every block.
+        return item == null || item.isEmpty() ? NONE : read(item.getPersistentDataContainer());
     }
 
-    private static ItemData read(ItemMeta meta) {
-        PersistentDataContainer data =
-                meta.getPersistentDataContainer().get(DATA, PersistentDataType.TAG_CONTAINER);
+    private static ItemData read(PersistentDataContainerView root) {
+        PersistentDataContainer data = root.get(DATA, PersistentDataType.TAG_CONTAINER);
         if (data == null || data.getOrDefault(VERSION, PersistentDataType.INTEGER, 0) != DATA_VERSION) {
             return NONE;
         }
@@ -73,7 +71,7 @@ public final class ItemEnchantments {
             root.remove(DATA);
             return;
         }
-        String itemId = read(meta).itemId();
+        String itemId = read(root).itemId();
         PersistentDataContainer data = root.getAdapterContext().newPersistentDataContainer();
         PersistentDataContainer stored = root.getAdapterContext().newPersistentDataContainer();
         levels.forEach((id, level) ->

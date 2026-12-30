@@ -22,6 +22,7 @@ help:
   menu: "Open the main menu"
   list: "List the enchantments"
   info: "Show details of an enchantment"
+  rarities: "Show where each rarity is found, and the rarity of vanilla enchantments"
   give: "Give an enchanted book"
   apply: "Enchant the held item"
   remove: "Remove an enchantment from the held item"
@@ -45,11 +46,21 @@ reload:
 
 list:
   header: "<yellow>Enchantments, page <page> of <pages>:</yellow>"
-  entry: "<name> <dark_gray><id></dark_gray><state>"
+  # <id> is available as well, the name used in commands.
+  entry: "<name><state>"
   disabled: " <red>(off)</red>"
+
+# For each rarity in /be rarities. The percentage tells how often it is chosen when
+# every rarity is available.
+rarities:
+  entry: "<rarity> <gray>(<chance>%): <white><sources></white></gray>"
+  count: "  <gray>BurEnchant: <white><count></white></gray>"
+  vanilla: "  <gray>Vanilla: <white><names></white></gray>"
 
 # Behind the name of enchantments that were added a short time ago.
 new-badge: " <green><bold>NEW</bold></green>"
+# The question players see before they load the resource pack.
+resource-pack-prompt: "Load this to see the BurEnchant books and menus."
 
 info:
   rarity: "<gray>Rarity: <white><value></white></gray>"
@@ -85,6 +96,7 @@ item:
     wrong-item: "<red>That enchantment does not fit on this item.</red>"
     stacked: "<red>Use a single item, not a stack.</red>"
     conflict: "<red>It conflicts with <white><other></white> on this item.</red>"
+    second-supreme: "<red>This item already has the Supreme enchantment <white><other></white>. It can only have one.</red>"
     no-improvement: "<red>The item already has this level or a higher one.</red>"
     cost: "<red>You need <cost> experience levels.</red>"
 
@@ -158,6 +170,7 @@ gui:
     book: "<yellow>Get a book</yellow>"
     book-hint: "<dark_gray>Left click: level 1. Right click: highest level</dark_gray>"
     source-off: "<red>Switched off for every enchantment in config.yml</red>"
+    source-rarity: "<red>Never found there with this rarity</red>"
   admin:
     title: "Administration"
     overview: "<gold>Overview</gold>"

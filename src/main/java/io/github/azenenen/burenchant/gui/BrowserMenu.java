@@ -9,6 +9,8 @@ import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
 import io.github.azenenen.burenchant.definition.ObtainSource;
 import io.github.azenenen.burenchant.definition.Rarity;
 import io.github.azenenen.burenchant.engine.RegisteredEnchantment;
+import io.github.azenenen.burenchant.pack.Background;
+import io.github.azenenen.burenchant.pack.Icon;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -36,7 +38,8 @@ final class BrowserMenu extends PagedMenu<RegisteredEnchantment> {
     private boolean newOnly;
 
     BrowserMenu(Services services, Player player, Menu parent, boolean customOnly) {
-        super(services, player, Permissions.USE, services.messages().render(MessageKey.BROWSER_TITLE), parent);
+        super(services, player, Permissions.USE, services.messages().render(MessageKey.BROWSER_TITLE), parent,
+                Background.BROWSER);
         this.customOnly = customOnly;
     }
 
@@ -71,8 +74,8 @@ final class BrowserMenu extends PagedMenu<RegisteredEnchantment> {
             lore.add(text(MessageKey.INFO_STATE_OFF));
         }
         lore.add(text(MessageKey.GUI_CLICK_OPEN));
-        return icon(definition.enabled() ? Material.ENCHANTED_BOOK : Material.BOOK,
-                Descriptions.nameWithBadge(services, definition), lore);
+        Component name = Descriptions.nameWithBadge(services, definition);
+        return definition.enabled() ? bookIcon(definition.rarity(), name, lore) : icon(Material.BOOK, name, lore);
     }
 
     @Override
@@ -88,17 +91,17 @@ final class BrowserMenu extends PagedMenu<RegisteredEnchantment> {
 
     @Override
     protected void drawExtra() {
-        button(FILTERS + 1, icon(Material.CHEST, text(MessageKey.BROWSER_CATEGORY), current(category),
+        button(FILTERS + 1, icon(Icon.CATEGORY, text(MessageKey.BROWSER_CATEGORY), current(category),
                 text(MessageKey.GUI_CLICK_CYCLE)), click -> {
                     category = cycle(withAny(Category.values()), category, click);
                     refilter();
                 });
-        button(FILTERS + 2, icon(Material.DIAMOND, text(MessageKey.BROWSER_RARITY), current(rarity),
+        button(FILTERS + 2, icon(rarity == null ? Icon.RARITY : Icon.gem(rarity), text(MessageKey.BROWSER_RARITY), current(rarity),
                 text(MessageKey.GUI_CLICK_CYCLE)), click -> {
                     rarity = cycle(withAny(Rarity.values()), rarity, click);
                     refilter();
                 });
-        button(FILTERS + 7, icon(Material.NAME_TAG, text(MessageKey.BROWSER_SEARCH), current(search.isEmpty() ? null : search),
+        button(FILTERS + 7, icon(Icon.SEARCH, text(MessageKey.BROWSER_SEARCH), current(search.isEmpty() ? null : search),
                 text(MessageKey.GUI_CLICK_CHANGE), text(MessageKey.BROWSER_SEARCH_HINT)), click -> {
                     if (click.isRightClick()) {
                         search = "";
@@ -111,19 +114,21 @@ final class BrowserMenu extends PagedMenu<RegisteredEnchantment> {
                         open();
                     }, this::open, MessageKey.PROMPT_SEARCH);
                 });
-        button(FILTERS + 3, icon(source == null ? Material.COMPASS : Descriptions.icon(source),
-                text(MessageKey.BROWSER_SOURCE), text(MessageKey.GUI_VALUE, Placeholder.component("value",
-                        source == null ? text(MessageKey.GUI_ANY) : Descriptions.source(services, source))),
-                text(MessageKey.GUI_CLICK_CYCLE)), click -> {
+        Component chosen = text(MessageKey.GUI_VALUE, Placeholder.component("value",
+                source == null ? text(MessageKey.GUI_ANY) : Descriptions.source(services, source)));
+        button(FILTERS + 3, source == null
+                ? icon(Icon.SOURCE, text(MessageKey.BROWSER_SOURCE), chosen, text(MessageKey.GUI_CLICK_CYCLE))
+                : icon(Descriptions.icon(source), text(MessageKey.BROWSER_SOURCE), chosen,
+                        text(MessageKey.GUI_CLICK_CYCLE)), click -> {
                     source = cycle(withAny(ObtainSource.values()), source, click);
                     refilter();
                 });
-        button(FILTERS + 5, icon(Material.CLOCK, text(MessageKey.BROWSER_NEW), yesNo(newOnly),
+        button(FILTERS + 5, icon(Icon.NEW, text(MessageKey.BROWSER_NEW), yesNo(newOnly),
                 text(MessageKey.GUI_CLICK_CHANGE)), click -> {
                     newOnly = !newOnly;
                     refilter();
                 });
-        button(FILTERS + 6, icon(Material.DIAMOND_SWORD, text(MessageKey.BROWSER_HELD), yesNo(heldOnly),
+        button(FILTERS + 6, icon(Icon.HELD, text(MessageKey.BROWSER_HELD), yesNo(heldOnly),
                 text(MessageKey.GUI_CLICK_CHANGE)), click -> {
                     heldOnly = !heldOnly;
                     refilter();

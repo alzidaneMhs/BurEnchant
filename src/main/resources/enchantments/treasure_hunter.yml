@@ -9,7 +9,7 @@ display:
 settings:
   enabled: true
   max-level: 3
-  rarity: LEGENDARY
+  rarity: EPIC
   category: SPECIAL
   priority: 0
 

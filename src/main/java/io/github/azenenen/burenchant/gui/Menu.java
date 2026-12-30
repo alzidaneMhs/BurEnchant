@@ -3,6 +3,10 @@ package io.github.azenenen.burenchant.gui;
 import io.github.azenenen.burenchant.core.MessageKey;
 import io.github.azenenen.burenchant.core.Services;
 import io.github.azenenen.burenchant.core.Text;
+import io.github.azenenen.burenchant.definition.Rarity;
+import io.github.azenenen.burenchant.pack.Background;
+import io.github.azenenen.burenchant.pack.Icon;
+import io.github.azenenen.burenchant.pack.ResourcePack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -37,10 +41,15 @@ abstract class Menu implements InventoryHolder {
     private final Map<Integer, Button> buttons = new HashMap<>();
 
     Menu(Services services, Player player, String permission, int rows, Component title) {
+        this(services, player, permission, rows, title, Background.plain(rows));
+    }
+
+    /** @param background for players who use the resource pack */
+    Menu(Services services, Player player, String permission, int rows, Component title, Background background) {
         this.services = services;
         this.player = player;
         this.permission = permission;
-        this.inventory = Bukkit.createInventory(this, rows * 9, title);
+        this.inventory = Bukkit.createInventory(this, rows * 9, services.pack().title(player, background, title));
     }
 
     /** Fills the empty menu. */
@@ -111,6 +120,28 @@ abstract class Menu implements InventoryHolder {
     protected final Component yesNo(boolean value) {
         return text(MessageKey.GUI_VALUE,
                 Placeholder.component("value", text(value ? MessageKey.GUI_YES : MessageKey.GUI_NO)));
+    }
+
+    /** A button that looks different with the resource pack. */
+    protected final ItemStack icon(Icon icon, Component name, Component... lore) {
+        return services.pack().isUsedBy(player)
+                ? pictured(icon(Material.ENCHANTED_BOOK, name, lore), icon.model())
+                : icon(icon.material(), name, lore);
+    }
+
+    /** An enchantment as the book of its rarity. */
+    protected final ItemStack bookIcon(Rarity rarity, Component name, List<Component> lore) {
+        ItemStack book = icon(Material.ENCHANTED_BOOK, name, lore);
+        return services.pack().isUsedBy(player) ? pictured(book, ResourcePack.bookModel(rarity)) : book;
+    }
+
+    /** The glint would cover the picture. */
+    private static ItemStack pictured(ItemStack item, int model) {
+        item.editMeta(meta -> {
+            ResourcePack.setModel(meta, model);
+            meta.setEnchantmentGlintOverride(false);
+        });
+        return item;
     }
 
     protected static ItemStack icon(Material material, Component name, Component... lore) {

@@ -1,0 +1,43 @@
+schema-version: 1
+id: burenchant:final_cataclysm
+
+display:
+  name: "<dark_red>Final Cataclysm"
+  description:
+    - "<gray>Deal 100 damage to charge it. Your next hit"
+    - "<gray>releases a wave that executes weakened enemies."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: SUPREME
+  category: COMBAT
+  priority: 0
+
+obtaining:
+  looting: false
+  trading: true
+  enchanting-table: false
+
+targets:
+  groups: [SWORDS]
+
+activation:
+  trigger: player_attack
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: cataclysm
+    # Damage to deal before the next hit releases the wave.
+    charge: 100
+    damage: 20
+    radius: 6
+    max-targets: 16
+    # Monsters below this health die at once, except bosses.
+    execute-percent: 30
+    affect-players: false
+    ready-message: "<red>Final Cataclysm is ready"

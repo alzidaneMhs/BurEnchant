@@ -2,10 +2,11 @@ package io.github.azenenen.burenchant.gui;
 
 import io.github.azenenen.burenchant.core.MessageKey;
 import io.github.azenenen.burenchant.core.Services;
+import io.github.azenenen.burenchant.pack.Background;
+import io.github.azenenen.burenchant.pack.Icon;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -19,8 +20,9 @@ abstract class PagedMenu<T> extends Menu {
     private int page;
 
     /** @param parent where "back" leads, or {@code null} for no such button */
-    PagedMenu(Services services, Player player, String permission, Component title, Menu parent) {
-        super(services, player, permission, 6, title);
+    PagedMenu(Services services, Player player, String permission, Component title, Menu parent,
+              Background background) {
+        super(services, player, permission, 6, title, background);
         this.parent = parent;
     }
 
@@ -54,17 +56,17 @@ abstract class PagedMenu<T> extends Menu {
             button(i, iconOf(entry), click -> onEntry(entry, click));
         }
         if (parent != null) {
-            button(45, icon(Material.ARROW, text(MessageKey.GUI_BACK)), click -> parent.open());
+            button(45, icon(Icon.BACK, text(MessageKey.GUI_BACK)), click -> parent.open());
         }
         if (page > 0) {
-            button(48, icon(Material.SPECTRAL_ARROW, text(MessageKey.GUI_PREVIOUS)), click -> turn(-1));
+            button(48, icon(Icon.PREVIOUS, text(MessageKey.GUI_PREVIOUS)), click -> turn(-1));
         }
-        show(49, icon(Material.PAPER, text(MessageKey.GUI_PAGE, Placeholder.unparsed("page", "" + (page + 1)),
+        show(49, icon(Icon.PAGE, text(MessageKey.GUI_PAGE, Placeholder.unparsed("page", "" + (page + 1)),
                 Placeholder.unparsed("pages", "" + pages))));
         if (page < pages - 1) {
-            button(50, icon(Material.SPECTRAL_ARROW, text(MessageKey.GUI_NEXT)), click -> turn(1));
+            button(50, icon(Icon.NEXT, text(MessageKey.GUI_NEXT)), click -> turn(1));
         }
-        button(53, icon(Material.BARRIER, text(MessageKey.GUI_CLOSE)), click -> close());
+        button(53, icon(Icon.CLOSE, text(MessageKey.GUI_CLOSE)), click -> close());
         drawExtra();
     }
 

@@ -4,6 +4,7 @@ import io.github.azenenen.burenchant.core.ConfigurationService;
 import io.github.azenenen.burenchant.core.MessageKey;
 import io.github.azenenen.burenchant.core.Messages;
 import io.github.azenenen.burenchant.core.PluginSettings;
+import io.github.azenenen.burenchant.core.Text;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
 import io.github.azenenen.burenchant.definition.EnchantmentId;
 import io.github.azenenen.burenchant.engine.EnchantmentRegistry;
@@ -111,11 +112,13 @@ public final class ApplicationListener implements Listener {
             case WRONG_ITEM -> MessageKey.PROBLEM_WRONG_ITEM;
             case STACKED -> MessageKey.PROBLEM_STACKED;
             case CONFLICT -> MessageKey.PROBLEM_CONFLICT;
+            case SECOND_SUPREME -> MessageKey.PROBLEM_SECOND_SUPREME;
             case NO_IMPROVEMENT -> MessageKey.PROBLEM_NO_IMPROVEMENT;
             case LEVEL_OUT_OF_RANGE, NONE ->
                     throw new IllegalArgumentException("Not a player-facing problem: " + result.problem());
         };
-        return messages.renderPrefixed(key, Placeholder.unparsed("other", String.valueOf(result.blocker())));
+        return messages.renderPrefixed(key, Placeholder.unparsed("other",
+                result.blocker() == null ? "" : Text.plain(result.blocker().displayName())));
     }
 
     private Merge merge(ItemStack target, Map<EnchantmentId, Integer> added) {

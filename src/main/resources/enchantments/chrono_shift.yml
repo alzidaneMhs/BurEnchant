@@ -1,0 +1,43 @@
+schema-version: 1
+id: burenchant:chrono_shift
+
+display:
+  name: "<aqua>Chrono Shift"
+  description:
+    - "<gray>Killing an enemy makes you much faster"
+    - "<gray>for a moment."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: SAINT
+  category: MOVEMENT
+  priority: 0
+
+obtaining:
+  looting: true
+  trading: true
+  enchanting-table: false
+
+targets:
+  groups: [SWORDS, AXES, TRIDENTS]
+  materials: [MACE]
+
+activation:
+  trigger: entity_kill
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: speed
+    duration-ticks: {base: 100, per-level: 40}
+    amplifier: {base: 1, per-level: 1}
+  - type: particle
+    particle: REVERSE_PORTAL
+    count: 25
+  - type: sound
+    sound: minecraft:block.amethyst_block.chime
+    pitch: 1.4

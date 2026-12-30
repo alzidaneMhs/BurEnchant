@@ -15,4 +15,6 @@ or changed in the source, but it does not prove that the plugin runs there.
 | 26.3 | 25 | Not checked | Not tested | Not tested |
 | 26.4.1 | 25 | Yes | Not tested | Not tested |
 
+Use the newest build of a version. The first builds of 1.21 may lack API that the plugin needs to read items.
+
 A version is only advertised as supported after a real server start.

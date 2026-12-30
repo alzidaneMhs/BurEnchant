@@ -1,20 +1,30 @@
 package io.github.azenenen.burenchant.definition;
 
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /** Stable identifier in the form {@code namespace:key}. Input is normalised to lower case. */
 public record EnchantmentId(String namespace, String key) implements Comparable<EnchantmentId> {
 
     public static final String DEFAULT_NAMESPACE = "burenchant";
 
-    private static final Pattern PART = Pattern.compile("[a-z0-9_-]{1,64}");
+    private static final int MAX_LENGTH = 64;
 
     public EnchantmentId {
-        if (!PART.matcher(namespace).matches() || !PART.matcher(key).matches()) {
+        if (!isValid(namespace) || !isValid(key)) {
             throw new IllegalArgumentException("'" + namespace + ":" + key
                     + "' is not a valid ID; use namespace:key with a-z, 0-9, _ and -");
         }
+    }
+
+    /** Written out instead of a pattern, because every item that is looked at passes here. */
+    private static boolean isValid(String part) {
+        for (int i = 0; i < part.length(); i++) {
+            char c = part.charAt(i);
+            if ((c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '_' && c != '-') {
+                return false;
+            }
+        }
+        return !part.isEmpty() && part.length() <= MAX_LENGTH;
     }
 
     /** Parses a full {@code namespace:key}. */
@@ -33,7 +43,8 @@ public record EnchantmentId(String namespace, String key) implements Comparable<
 
     @Override
     public int compareTo(EnchantmentId other) {
-        return toString().compareTo(other.toString());
+        return namespace.equals(other.namespace) ? key.compareTo(other.key)
+                : toString().compareTo(other.toString());
     }
 
     @Override

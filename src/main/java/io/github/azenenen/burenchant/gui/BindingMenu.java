@@ -5,6 +5,7 @@ import io.github.azenenen.burenchant.core.Services;
 import io.github.azenenen.burenchant.core.Text;
 import io.github.azenenen.burenchant.definition.Parameter;
 import io.github.azenenen.burenchant.definition.ScaledValue;
+import io.github.azenenen.burenchant.pack.Icon;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +24,7 @@ final class BindingMenu extends EditorPart {
 
     BindingMenu(Services services, Player player, EnchantmentDraft draft, Menu parent, String type,
                 Map<String, Object> entry, List<Parameter> parameters) {
-        super(services, player, draft, 2, Text.plainItem(type, NamedTextColor.BLACK));
+        super(services, player, draft, 2, Component.text(type));
         this.parent = parent;
         this.entry = entry;
         this.parameters = parameters;
@@ -43,7 +44,7 @@ final class BindingMenu extends EditorPart {
             button(i, icon(material(parameter), Text.plainItem(parameter.name(), NamedTextColor.GOLD), lore),
                     click -> change(parameter, click));
         }
-        button(9, icon(Material.ARROW, text(MessageKey.GUI_BACK)), click -> parent.open());
+        button(9, icon(Icon.BACK, text(MessageKey.GUI_BACK)), click -> parent.open());
     }
 
     private static Material material(Parameter parameter) {

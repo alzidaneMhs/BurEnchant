@@ -17,16 +17,18 @@ import io.github.azenenen.burenchant.engine.EffectType.Executor;
 import io.github.azenenen.burenchant.engine.TriggerContext;
 import io.github.azenenen.burenchant.engine.TypeRegistry;
 import java.time.Duration;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.stream.Stream;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.title.Title;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
@@ -36,6 +38,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 /** Built-in effects, except those that work on blocks and drops ({@link GatheringEffects}). */
@@ -51,15 +54,17 @@ public final class Effects {
         this.registry = registry;
     }
 
-    public static void register(TypeRegistry<EffectType> registry) {
+    public static void register(TypeRegistry<EffectType> registry, Corruption corruption) {
         Effects effects = new Effects(registry);
         effects.registerDamage();
+        effects.registerMagic();
         effects.registerSurvival();
         effects.registerPotions();
         effects.registerMovement();
         effects.registerItem();
         effects.registerPresentation();
         GatheringEffects.register(registry);
+        SupremeEffects.register(registry, corruption);
     }
 
     private void registerDamage() {
@@ -81,13 +86,14 @@ public final class Effects {
                 (activation, settings) -> {
                     activation.context().target().getWorld().spawnParticle(Particle.EXPLOSION,
                             middle(activation.context().target()), 1);
-                    nearbyVictims(activation, settings).forEach(victim ->
+                    nearbyVictims(activation, settings, activation.context().target()).forEach(victim ->
                             hurt(victim, activation, settings.number("damage", activation.level())));
                 });
         add("chain_lightning", "Strike entities around the target", Set.of(TARGET),
                 List.of(Parameter.number("damage", null, 0, 100), Parameter.number("radius", 5.0, 0.5, 12),
                         Parameter.integer("max-targets", 3, 1, 16), Parameter.bool("affect-players", false)),
-                (activation, settings) -> nearbyVictims(activation, settings).forEach(victim -> {
+                (activation, settings) ->
+                        nearbyVictims(activation, settings, activation.context().target()).forEach(victim -> {
                     victim.getWorld().strikeLightningEffect(victim.getLocation());
                     hurt(victim, activation, settings.number("damage", activation.level()));
                 }));
@@ -113,6 +119,51 @@ public final class Effects {
                     int frozen = Math.min(settings.integer("max-ticks", activation.level()),
                             target.getFreezeTicks() + settings.integer("ticks", activation.level()));
                     target.setFreezeTicks(Math.max(target.getFreezeTicks(), frozen));
+                });
+    }
+
+    private void registerMagic() {
+        add("damage_target", "Hurt the target", Set.of(TARGET), List.of(Parameter.number("amount", null, 0, 100)),
+                (activation, settings) -> hurt(activation.context().target(), activation,
+                        settings.number("amount", activation.level())));
+        add("arcane_bolt", "Shoot a bolt of magic where you look; walls stop it", NOTHING,
+                List.of(Parameter.number("damage", null, 0, 100), Parameter.number("range", 16.0, 1, 32),
+                        Parameter.bool("affect-players", false)), Effects::shootBolt);
+        add("meteor", "Drop a meteor where you look; it burns but breaks no blocks", NOTHING,
+                List.of(Parameter.number("damage", null, 0, 100), Parameter.integer("burn-ticks", 60, 1, 1200),
+                        Parameter.number("range", 16.0, 1, 32), Parameter.number("radius", 3.0, 0.5, 8),
+                        Parameter.integer("max-targets", 8, 1, 32), Parameter.bool("affect-players", false)),
+                Effects::dropMeteor);
+        add("life_drain", "Hurt the entities around the target and heal by a part of that", Set.of(TARGET),
+                List.of(Parameter.number("damage", null, 0, 100), Parameter.number("heal-percent", 50.0, 0, 100),
+                        Parameter.number("radius", 4.0, 0.5, 12), Parameter.integer("max-targets", 3, 1, 16),
+                        Parameter.bool("affect-players", false)), (activation, settings) -> {
+                    double damage = settings.number("damage", activation.level());
+                    List<LivingEntity> victims =
+                            nearbyVictims(activation, settings, activation.context().target());
+                    victims.forEach(victim -> hurt(victim, activation, damage));
+                    heal(activation, victims.size() * damage
+                            * settings.number("heal-percent", activation.level()) / 100);
+                });
+        add("pull_nearby", "Pull the entities around you towards you", NOTHING,
+                List.of(Parameter.number("strength", null, 0, MAX_SPEED), Parameter.number("vertical", 0.2, 0, 1.5),
+                        Parameter.number("radius", 6.0, 0.5, 12), Parameter.integer("max-targets", 8, 1, 32),
+                        Parameter.bool("affect-players", false)), (activation, settings) ->
+                        nearbyVictims(activation, settings, activation.context().player())
+                                .forEach(victim -> push(victim, activation, settings, -1)));
+        add("mana_shield", "Pay experience points to take less damage", Set.of(DAMAGE),
+                List.of(Parameter.number("percent", null, 0, 100), Parameter.number("max", 10.0, 0, 100),
+                        Parameter.number("cost-per-damage", 3.0, 0.1, 100)), (activation, settings) -> {
+                    Player player = activation.context().player();
+                    double damage = activation.context().damage();
+                    double cost = settings.number("cost-per-damage", activation.level());
+                    int available = player.calculateTotalExperiencePoints();
+                    double absorbed = Math.min(available / cost, Math.min(settings.number("max", activation.level()),
+                            damage * settings.number("percent", activation.level()) / 100));
+                    if (absorbed > 0) {
+                        player.giveExp(-Math.min(available, (int) Math.ceil(absorbed * cost)));
+                        activation.context().damage(damage - absorbed);
+                    }
                 });
     }
 
@@ -160,6 +211,7 @@ public final class Effects {
         addPotion("slow", "Slow the target", PotionEffectType.SLOWNESS, true);
         addPotion("weakness", "Weaken the target", PotionEffectType.WEAKNESS, true);
         addPotion("blindness", "Blind the target", PotionEffectType.BLINDNESS, true);
+        addPotion("levitation", "Lift the target into the air", PotionEffectType.LEVITATION, true);
         addPotion("regeneration", "Regenerate health", PotionEffectType.REGENERATION, false);
         addPotion("absorption", "Gain absorption hearts", PotionEffectType.ABSORPTION, false);
         addPotion("strength", "Gain strength", PotionEffectType.STRENGTH, false);
@@ -188,10 +240,10 @@ public final class Effects {
     private void registerMovement() {
         add("knockback", "Push the target away", Set.of(TARGET),
                 List.of(Parameter.number("strength", null, 0, MAX_SPEED), Parameter.number("vertical", 0.3, 0, 1.5)),
-                (activation, settings) -> push(activation, settings, 1));
+                (activation, settings) -> push(activation.context().target(), activation, settings, 1));
         add("pull_target", "Pull the target towards you", Set.of(TARGET),
                 List.of(Parameter.number("strength", null, 0, MAX_SPEED), Parameter.number("vertical", 0.2, 0, 1.5)),
-                (activation, settings) -> push(activation, settings, -1));
+                (activation, settings) -> push(activation.context().target(), activation, settings, -1));
         add("dash", "Launch yourself where you look", NOTHING,
                 List.of(Parameter.number("strength", null, 0, MAX_SPEED), Parameter.number("vertical", 0.3, 0, 1.5)),
                 (activation, settings) -> {
@@ -267,23 +319,75 @@ public final class Effects {
     }
 
     /** Damages through the normal event, so protection plugins can stop it. */
-    private static void hurt(LivingEntity victim, Activation activation, double amount) {
+    static void hurt(LivingEntity victim, Activation activation, double amount) {
         if (amount > 0 && !victim.isDead()) {
             victim.damage(amount, activation.context().player());
         }
     }
 
-    private static List<LivingEntity> nearbyVictims(Activation activation, Binding settings) {
-        LivingEntity target = activation.context().target();
+    /** The first block or possible victim where the player looks, or {@code null}. */
+    private static RayTraceResult aim(Player player, double range, boolean players) {
+        Location eye = player.getEyeLocation();
+        return player.getWorld().rayTrace(eye, eye.getDirection(), range, FluidCollisionMode.NEVER, true, 0.3,
+                entity -> isVictim(entity, player, players));
+    }
+
+    private static void dropMeteor(Activation activation, Binding settings) {
+        Player player = activation.context().player();
+        RayTraceResult hit =
+                aim(player, settings.number("range", activation.level()), settings.bool("affect-players"));
+        if (hit == null) {
+            return;
+        }
+        World world = player.getWorld();
+        Location impact = hit.getHitPosition().toLocation(world);
         double radius = settings.number("radius", activation.level());
+        for (double height = 0; height < 6; height += 0.5) {
+            world.spawnParticle(Particle.FLAME, impact.clone().add(0, height, 0), 4, 0.2, 0.2, 0.2, 0.02);
+        }
+        world.spawnParticle(Particle.EXPLOSION, impact, 3, radius / 3, 0.3, radius / 3, 0);
+        int burning = settings.integer("burn-ticks", activation.level());
+        for (LivingEntity victim : closestVictims(activation, settings,
+                world.getNearbyEntities(impact, radius, radius, radius), impact)) {
+            victim.setFireTicks(Math.max(victim.getFireTicks(), burning));
+            hurt(victim, activation, settings.number("damage", activation.level()));
+        }
+    }
+
+    private static void shootBolt(Activation activation, Binding settings) {
+        Player player = activation.context().player();
         boolean players = settings.bool("affect-players");
-        Stream<Entity> nearby = target.getNearbyEntities(radius, radius, radius).stream();
-        // Only hostile mobs: animals, villagers and pets are never hit by accident.
-        return nearby.filter(entity -> entity instanceof Enemy || players && entity instanceof Player)
-                .filter(entity -> !entity.equals(activation.context().player()))
+        double range = settings.number("range", activation.level());
+        Location eye = player.getEyeLocation();
+        Vector direction = eye.getDirection();
+        RayTraceResult hit = aim(player, range, players);
+        double length = hit == null ? range : hit.getHitPosition().distance(eye.toVector());
+        for (double way = 1; way < length; way += 0.75) {
+            player.getWorld().spawnParticle(Particle.END_ROD,
+                    eye.clone().add(direction.clone().multiply(way)), 1, 0, 0, 0, 0);
+        }
+        if (hit != null && hit.getHitEntity() instanceof LivingEntity victim) {
+            hurt(victim, activation, settings.number("damage", activation.level()));
+        }
+    }
+
+    /** Only hostile mobs: animals, villagers and pets are never hit by accident. */
+    static boolean isVictim(Entity entity, Player attacker, boolean players) {
+        return (entity instanceof Enemy || players && entity instanceof Player) && !entity.equals(attacker);
+    }
+
+    static List<LivingEntity> nearbyVictims(Activation activation, Binding settings, LivingEntity center) {
+        double radius = settings.number("radius", activation.level());
+        return closestVictims(activation, settings, center.getNearbyEntities(radius, radius, radius),
+                center.getLocation());
+    }
+
+    private static List<LivingEntity> closestVictims(Activation activation, Binding settings,
+                                                     Collection<Entity> nearby, Location center) {
+        boolean players = settings.bool("affect-players");
+        return nearby.stream().filter(entity -> isVictim(entity, activation.context().player(), players))
                 .map(LivingEntity.class::cast)
-                .sorted(Comparator.comparingDouble(entity ->
-                        entity.getLocation().distanceSquared(target.getLocation())))
+                .sorted(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(center)))
                 .limit(settings.integer("max-targets", activation.level()))
                 .toList();
     }
@@ -296,12 +400,11 @@ public final class Effects {
     }
 
     @SuppressWarnings("deprecation") // The attribute constant was renamed in 1.21.3; this works everywhere.
-    private static double maxHealth(Player player) {
-        return player.getMaxHealth();
+    static double maxHealth(LivingEntity entity) {
+        return entity.getMaxHealth();
     }
 
-    private static void push(Activation activation, Binding settings, int sign) {
-        LivingEntity target = activation.context().target();
+    private static void push(LivingEntity target, Activation activation, Binding settings, int sign) {
         Vector away = target.getLocation().toVector()
                 .subtract(activation.context().player().getLocation().toVector());
         Vector velocity = flatDirection(away).multiply(sign * settings.number("strength", activation.level()));
@@ -338,7 +441,7 @@ public final class Effects {
         return target == null ? activation.context().player() : target;
     }
 
-    private static Location middle(LivingEntity entity) {
+    static Location middle(LivingEntity entity) {
         return entity.getLocation().add(0, entity.getHeight() / 2, 0);
     }
 

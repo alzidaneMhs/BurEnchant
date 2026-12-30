@@ -1,0 +1,34 @@
+schema-version: 1
+id: burenchant:grilled_catch
+
+display:
+  name: "<gold>Grilled Catch"
+  description:
+    - "<gray>Cod and salmon come out of the water cooked."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: COMMON
+  category: FISHING
+  priority: -10
+
+obtaining:
+  looting: true
+  trading: true
+  enchanting-table: true
+
+targets:
+  groups: [FISHING_RODS]
+
+activation:
+  trigger: fish_caught
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: auto_smelt
+    items: [COD, SALMON]

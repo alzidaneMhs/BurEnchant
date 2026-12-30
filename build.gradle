@@ -28,7 +28,19 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.add('-Xlint:all,-processing,-classfile')
 }
 
+// The resource pack is built from resourcepack/, shipped inside the JAR and also written to build/libs.
+def resourcePack = tasks.register('resourcePack', Zip) {
+    description = 'Zips the resource pack.'
+    group = 'build'
+    from 'resourcepack'
+    archiveFileName = 'BurEnchant-ResourcePack.zip'
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
 processResources {
+    from resourcePack
     def properties = [version: project.version]
     inputs.properties(properties)
     filteringCharset = 'UTF-8'
@@ -41,6 +53,12 @@ test {
     useJUnitPlatform()
     maxParallelForks = Math.clamp(Runtime.runtime.availableProcessors().intdiv(2), 1, 4)
     systemProperty 'junit.jupiter.execution.timeout.default', '15s'
+    // MockBukkit skips a test that reaches something it does not simulate. Count that as a failure.
+    afterTest { descriptor, result ->
+        if (result.resultType == TestResult.ResultType.SKIPPED) {
+            throw new GradleException("${descriptor.className}.${descriptor.name} was skipped")
+        }
+    }
 }
 
 // Recompiles the main sources against newer APIs to catch removed or changed API early.

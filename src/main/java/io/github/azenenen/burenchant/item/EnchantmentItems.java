@@ -3,8 +3,11 @@ package io.github.azenenen.burenchant.item;
 import io.github.azenenen.burenchant.core.Text;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
 import io.github.azenenen.burenchant.definition.EnchantmentId;
+import io.github.azenenen.burenchant.definition.Rarity;
 import io.github.azenenen.burenchant.engine.EnchantmentRegistry;
+import io.github.azenenen.burenchant.pack.ResourcePack;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -21,13 +24,13 @@ public final class EnchantmentItems {
     /** Marks the lore lines this plugin owns. Players do not see it. */
     private static final String LORE_MARK = "burenchant:lore";
 
-    public enum Problem { NONE, DISABLED, WRONG_ITEM, STACKED, CONFLICT, NO_IMPROVEMENT, LEVEL_OUT_OF_RANGE }
+    public enum Problem { NONE, DISABLED, WRONG_ITEM, STACKED, CONFLICT, SECOND_SUPREME, NO_IMPROVEMENT, LEVEL_OUT_OF_RANGE }
 
     /**
      * @param item    the changed copy, or {@code null} if there is a problem
-     * @param blocker the enchantment that conflicts, if that is the problem
+     * @param blocker the enchantment that is in the way, if one is
      */
-    public record Result(ItemStack item, Problem problem, EnchantmentId blocker) {
+    public record Result(ItemStack item, Problem problem, EnchantmentDefinition blocker) {
         public boolean success() {
             return problem == Problem.NONE;
         }
@@ -91,8 +94,14 @@ public final class EnchantmentItems {
         Map<EnchantmentId, Integer> levels = new TreeMap<>(ItemEnchantments.read(item).levels());
         for (EnchantmentId present : levels.keySet()) {
             Optional<EnchantmentDefinition> other = registry.snapshot().definition(present);
-            if (!present.equals(definition.id()) && other.isPresent() && other.get().conflictsWith(definition)) {
-                return new Result(null, Problem.CONFLICT, present);
+            if (present.equals(definition.id()) || other.isEmpty()) {
+                continue;
+            }
+            if (definition.rarity() == Rarity.SUPREME && other.get().rarity() == Rarity.SUPREME) {
+                return new Result(null, Problem.SECOND_SUPREME, other.get());
+            }
+            if (other.get().conflictsWith(definition)) {
+                return new Result(null, Problem.CONFLICT, other.get());
             }
         }
         levels.put(definition.id(), level);
@@ -111,6 +120,11 @@ public final class EnchantmentItems {
         }
         meta.lore(lore.isEmpty() ? null : lore);
         meta.setEnchantmentGlintOverride(levels.isEmpty() ? null : Boolean.TRUE);
+        if (item.getType() == Material.ENCHANTED_BOOK) {
+            ResourcePack.setModel(meta, levels.keySet().stream()
+                    .flatMap(id -> registry.snapshot().definition(id).stream()).map(EnchantmentDefinition::rarity)
+                    .max(Comparator.naturalOrder()).map(ResourcePack::bookModel).orElse(null));
+        }
         item.setItemMeta(meta);
         return item;
     }
@@ -119,7 +133,7 @@ public final class EnchantmentItems {
         Component line = registry.snapshot().definition(id)
                 .map(definition -> Text.item(definition.displayName())
                         .colorIfAbsent(definition.rarity().color())
-                        .append(Component.text(" " + Text.level(level))))
+                        .append(Component.text(definition.maxLevel() == 1 ? "" : " " + Text.level(level))))
                 .orElseGet(() -> Text.plainItem(id + " " + Text.level(level), NamedTextColor.DARK_GRAY));
         return line.insertion(LORE_MARK);
     }

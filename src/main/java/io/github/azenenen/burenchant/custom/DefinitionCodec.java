@@ -83,7 +83,7 @@ public final class DefinitionCodec {
         TreeReader settings = root.section("settings");
         boolean enabled = settings.bool("enabled", true);
         int maxLevel = settings.integer("max-level", null, 1, MAX_LEVEL);
-        Rarity rarity = settings.choice("rarity", Rarity.class, Rarity.COMMON);
+        Rarity rarity = readRarity(settings);
         Category category = settings.choice("category", Category.class, Category.SPECIAL);
         int priority = settings.integer("priority", 0, -1000, 1000);
         settings.finish();
@@ -129,6 +129,16 @@ public final class DefinitionCodec {
             }
         }
         return null;
+    }
+
+    private static Rarity readRarity(TreeReader settings) {
+        Rarity replacement = settings.raw("rarity") instanceof String name ? Rarity.replacing(name) : null;
+        if (replacement == null) {
+            return settings.choice("rarity", Rarity.class, Rarity.COMMON);
+        }
+        settings.warning("rarity", "'" + settings.raw("rarity") + "' no longer exists, " + replacement
+                + " is used instead");
+        return replacement;
     }
 
     /** A missing entry counts as allowed, so that files from before this setting keep working. */

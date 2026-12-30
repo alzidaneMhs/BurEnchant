@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.FishHook;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -22,6 +23,7 @@ public final class TriggerContext {
     private Block block;
     private BlockData blockData;
     private List<ItemStack> drops;
+    private FishHook hook;
     private double damage;
     private int experience;
     private int durabilityLoss;
@@ -84,6 +86,12 @@ public final class TriggerContext {
         return this;
     }
 
+    public TriggerContext withHook(FishHook value) {
+        hook = value;
+        available.add(ContextKey.HOOK);
+        return this;
+    }
+
     public boolean has(Set<ContextKey> keys) {
         return available.containsAll(keys);
     }
@@ -110,6 +118,10 @@ public final class TriggerContext {
 
     public List<ItemStack> drops() {
         return drops;
+    }
+
+    public FishHook hook() {
+        return hook;
     }
 
     public double damage() {

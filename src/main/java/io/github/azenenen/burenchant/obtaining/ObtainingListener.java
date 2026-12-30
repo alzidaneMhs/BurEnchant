@@ -12,6 +12,7 @@ import io.github.azenenen.burenchant.item.ItemEnchantments;
 import io.papermc.paper.event.player.PlayerTradeEvent;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.DoubleSupplier;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -38,6 +39,7 @@ public final class ObtainingListener implements Listener {
     private final ConfigurationService configuration;
     private final EnchantmentItems items;
     private final BookSource source;
+    private final VanillaEnchantments vanilla;
 
     /** @param random numbers from 0 (included) to 1 (excluded) */
     public ObtainingListener(Plugin plugin, ConfigurationService configuration, EnchantmentRegistry registry,
@@ -46,41 +48,65 @@ public final class ObtainingListener implements Listener {
         this.configuration = configuration;
         this.items = items;
         this.source = new BookSource(configuration, registry, random);
+        this.vanilla = new VanillaEnchantments(source);
     }
 
     /** Called once for each chest, when it is opened or broken for the first time. */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onLoot(LootGenerateEvent event) {
+        event.getLoot().replaceAll(item -> vanilla.filter(item, ObtainSource.LOOTING));
         if (source.roll(source.settings().lootChance(event.getLootTable().getKey()))) {
             source.pick(ObtainSource.LOOTING, definition -> true).ifPresent(definition ->
                     event.getLoot().add(items.createBook(definition, source.level(definition.maxLevel()))));
         }
     }
 
-    /** Replaces an enchanted book a villager is about to offer. Only librarians have such offers. */
+    /**
+     * Only librarians offer enchanted books. Some become one of ours, the others are chosen again among
+     * the game's enchantments, so that the rarity decides. Equipment of other sellers is checked too.
+     */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onNewOffer(VillagerAcquireTradeEvent event) {
         MerchantRecipe old = event.getRecipe();
-        if (!(event.getEntity() instanceof Villager) || old.getResult().getType() != Material.ENCHANTED_BOOK
-                || EnchantmentItems.isBook(old.getResult()) || !source.roll(source.settings().tradeChance())) {
+        if (!(event.getEntity() instanceof Villager) || old.getResult().getType() != Material.ENCHANTED_BOOK) {
+            ItemStack filtered = vanilla.filter(old.getResult(), null);
+            if (filtered != old.getResult()) {
+                event.setRecipe(offer(old, filtered, old.getIngredients()));
+            }
             return;
         }
-        source.pick(ObtainSource.TRADING, definition -> true).ifPresent(definition -> {
+        if (EnchantmentItems.isBook(old.getResult())) {
+            return;
+        }
+        Optional<EnchantmentDefinition> ours = source.roll(source.settings().tradeChance())
+                ? source.pick(ObtainSource.TRADING, definition -> true) : Optional.empty();
+        if (ours.isPresent()) {
+            EnchantmentDefinition definition = ours.get();
             int level = source.level(definition.maxLevel());
-            MerchantRecipe offer = new MerchantRecipe(items.createBook(definition, level), 0, old.getMaxUses(),
-                    old.hasExperienceReward(), old.getVillagerExperience(), old.getPriceMultiplier());
-            offer.setIngredients(List.of(new ItemStack(Material.EMERALD, price(definition, level)),
-                    new ItemStack(Material.BOOK)));
-            event.setRecipe(offer);
-        });
+            event.setRecipe(offer(old, items.createBook(definition, level),
+                    price(definition.rarity(), level, definition.maxLevel())));
+        } else if (vanilla.active()) {
+            vanilla.pick(ObtainSource.TRADING, enchantment -> true).ifPresent(enchantment -> {
+                int level = source.level(enchantment.getMaxLevel());
+                event.setRecipe(offer(old, VanillaEnchantments.book(enchantment, level),
+                        price(vanilla.rarity(enchantment), level, enchantment.getMaxLevel())));
+            });
+        }
+    }
+
+    private static MerchantRecipe offer(MerchantRecipe old, ItemStack result, List<ItemStack> ingredients) {
+        MerchantRecipe offer = new MerchantRecipe(result, 0, old.getMaxUses(), old.hasExperienceReward(),
+                old.getVillagerExperience(), old.getPriceMultiplier());
+        offer.setIngredients(ingredients);
+        return offer;
     }
 
     /** Rarity matters most, and the level decides within a rarity. */
-    private int price(EnchantmentDefinition definition, int level) {
+    private List<ItemStack> price(Rarity rarity, int level, int maxLevel) {
         ObtainingSettings settings = source.settings();
-        double share = (definition.rarity().ordinal() + (double) level / definition.maxLevel())
-                / Rarity.values().length;
-        return (int) Math.round(settings.minPrice() + (settings.maxPrice() - settings.minPrice()) * share);
+        double share = (rarity.ordinal() + (double) level / maxLevel) / Rarity.values().length;
+        int emeralds = (int) Math.round(settings.minPrice() + (settings.maxPrice() - settings.minPrice()) * share);
+        return List.of(new ItemStack(Material.EMERALD, emeralds), new ItemStack(Material.BOOK));
     }
 
     /** Villagers keep their offers for good, so one made before a source was switched off is refused here. */

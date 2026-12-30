@@ -1,0 +1,42 @@
+schema-version: 1
+id: burenchant:arcane_bolt
+
+display:
+  name: "<light_purple>Arcane Bolt"
+  description:
+    - "<gray>Sneak and right-click to shoot a bolt at monsters."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: SAINT
+  category: MAGIC
+  priority: 0
+
+obtaining:
+  looting: true
+  trading: true
+  enchanting-table: false
+
+targets:
+  groups: [SWORDS]
+
+activation:
+  trigger: player_interact
+  chance: 100
+  cooldown:
+    duration-ticks: {base: 100, per-level: -20}
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: player_is_sneaking
+      expected: true
+
+effects:
+  - type: arcane_bolt
+    damage: {base: 4, per-level: 2}
+    range: 16
+  - type: sound
+    sound: minecraft:entity.illusioner.cast_spell

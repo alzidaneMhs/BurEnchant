@@ -8,6 +8,7 @@ import io.github.azenenen.burenchant.engine.ComponentType;
 import io.github.azenenen.burenchant.engine.ContextKey;
 import io.github.azenenen.burenchant.engine.TriggerType;
 import io.github.azenenen.burenchant.engine.TypeRegistry;
+import io.github.azenenen.burenchant.pack.Icon;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -58,7 +59,7 @@ abstract class BindingListMenu<T extends ComponentType> extends EditorPart {
                     type == null ? text(MessageKey.CONDITIONS_GROUP) : Text.plainItem(type.id(), NamedTextColor.GOLD),
                     loreOf(entry)), click -> onEntry(index, entry, type, click));
         }
-        button(27, icon(Material.ARROW, text(MessageKey.GUI_BACK)),
+        button(27, icon(Icon.BACK, text(MessageKey.GUI_BACK)),
                 click -> new EditorMenu(services, player, draft).open());
         if (entries.size() < MAX_SHOWN) {
             button(31, icon(Material.LIME_DYE, text(addKey)), click -> pick());

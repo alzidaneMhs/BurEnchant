@@ -9,6 +9,7 @@ The namespace `burenchant:` may be left out of an ID, so `inferno` means `burenc
 | `/be menu` | `burenchant.use` | Open the main menu |
 | `/be list [page]` | `burenchant.use` | List the enchantments |
 | `/be info <id>` | `burenchant.use` | Show details (a menu for players, text for the console) |
+| `/be rarities` | `burenchant.use` | Show where each rarity is found, and the rarity of vanilla enchantments |
 | `/be give <player> <id> [level]` | `burenchant.give` | Give an enchanted book |
 | `/be apply <id> [level]` | `burenchant.give` | Enchant the held item |
 | `/be remove <id>` | `burenchant.give` | Remove an enchantment from the held item |

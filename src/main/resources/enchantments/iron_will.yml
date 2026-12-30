@@ -31,3 +31,6 @@ activation:
 
 effects:
   - type: cancel_event
+
+conflicts:
+  - burenchant:spell_ward

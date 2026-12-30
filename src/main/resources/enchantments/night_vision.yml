@@ -9,7 +9,7 @@ display:
 settings:
   enabled: true
   max-level: 1
-  rarity: UNCOMMON
+  rarity: COMMON
   category: UTILITY
   priority: 0
 

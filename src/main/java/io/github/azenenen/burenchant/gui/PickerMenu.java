@@ -1,6 +1,7 @@
 package io.github.azenenen.burenchant.gui;
 
 import io.github.azenenen.burenchant.core.Services;
+import io.github.azenenen.burenchant.pack.Background;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -18,7 +19,7 @@ final class PickerMenu<T> extends PagedMenu<T> {
 
     PickerMenu(Services services, Player player, String permission, Component title, Menu parent, List<T> entries,
                Function<T, ItemStack> icons, Consumer<T> onPick) {
-        super(services, player, permission, title, parent);
+        super(services, player, permission, title, parent, Background.plain(6));
         this.entries = entries;
         this.icons = icons;
         this.onPick = onPick;

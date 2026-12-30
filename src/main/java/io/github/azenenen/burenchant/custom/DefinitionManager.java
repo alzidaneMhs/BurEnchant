@@ -7,12 +7,14 @@ import io.github.azenenen.burenchant.core.TreeReader;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
 import io.github.azenenen.burenchant.definition.EnchantmentId;
 import io.github.azenenen.burenchant.definition.ObtainSource;
+import io.github.azenenen.burenchant.definition.Rarity;
 import io.github.azenenen.burenchant.engine.EnchantmentRegistry;
 import io.github.azenenen.burenchant.engine.RegisteredEnchantment;
 import io.github.azenenen.burenchant.engine.RegistrySnapshot;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -27,6 +29,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -39,6 +43,10 @@ public final class DefinitionManager {
 
     private static final String INDEX = "enchantments/index.txt";
     private static final String EXTENSION = ".yml";
+    /** Built-in enchantments of earlier versions that must not come back. */
+    private static final List<String> REMOVED = List.of("soulbound", "void_walker", "phoenix",
+            "frost_nova", "timber");
+    private static final Pattern RARITY = Pattern.compile("(?m)^ +rarity: *(\\w+)");
     private static final DateTimeFormatter BACKUP_TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
 
     private record Candidate(RegistrySnapshot snapshot, List<ConfigIssue> issues) {
@@ -240,11 +248,36 @@ public final class DefinitionManager {
         for (Path directory : List.of(builtinDirectory, customDirectory, dataDirectory.resolve("imports"))) {
             Files.createDirectories(directory);
         }
+        for (String name : REMOVED) {
+            Path old = builtinDirectory.resolve(name + EXTENSION);
+            if (Files.exists(old)) {
+                backUp(old);
+                Files.delete(old);
+            }
+        }
         for (String name : readBundled(INDEX).lines().filter(line -> !line.isBlank()).toList()) {
             Path target = builtinDirectory.resolve(name + EXTENSION);
+            String bundled = readBundled("enchantments/" + name + EXTENSION);
             if (Files.notExists(target)) {
-                writeSafely(target, readBundled("enchantments/" + name + EXTENSION));
+                writeSafely(target, bundled);
+            } else {
+                replaceOldRarity(target, bundled);
             }
+        }
+    }
+
+    /** Gives a built-in file whose rarity no longer exists the new one. Everything else in it stays. */
+    private static void replaceOldRarity(Path file, String bundled) throws IOException {
+        String text;
+        try {
+            text = Files.readString(file);
+        } catch (CharacterCodingException notUtf8) {
+            return; // Reported when the file is loaded.
+        }
+        Matcher old = RARITY.matcher(text);
+        Matcher current = RARITY.matcher(bundled);
+        if (old.find() && Rarity.replacing(old.group(1)) != null && current.find()) {
+            writeSafely(file, text.substring(0, old.start(1)) + current.group(1) + text.substring(old.end(1)));
         }
     }
 
@@ -277,7 +310,8 @@ public final class DefinitionManager {
         }
         for (RegisteredEnchantment entry : entries.values()) {
             for (EnchantmentId conflict : entry.definition().conflicts()) {
-                if (!entries.containsKey(conflict)) {
+                // Built-in files of earlier versions may still name a removed enchantment.
+                if (!entries.containsKey(conflict) && !(entry.builtin() && REMOVED.contains(conflict.key()))) {
                     issues.add(ConfigIssue.warning(relative(entry.file()), "conflicts",
                             conflict + " does not exist"));
                 }

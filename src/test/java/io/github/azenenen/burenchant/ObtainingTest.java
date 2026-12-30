@@ -13,32 +13,49 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.enchantments.EnchantmentOffer;
 import org.bukkit.entity.AbstractVillager;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Piglin;
+import org.bukkit.entity.Skeleton;
 import org.bukkit.entity.Villager;
 import org.bukkit.entity.WanderingTrader;
 import org.bukkit.event.enchantment.EnchantItemEvent;
+import org.bukkit.event.enchantment.PrepareItemEnchantEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.PiglinBarterEvent;
 import org.bukkit.event.entity.VillagerAcquireTradeEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.inventory.view.EnchantmentView;
 import org.bukkit.loot.LootTable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.FishHookMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 /** Chest loot, librarians and the enchanting table. The tests fire the events a server would. */
 class ObtainingTest extends PluginTestBase {
 
+    private static final String ONLY_SUPREME =
+            "  rarity-weights: {COMMON: 0, RARE: 0, EPIC: 0, SAINT: 0, SUPREME: 1}";
     private static final String DUNGEON = "minecraft:chests/simple_dungeon";
     private BurEnchantApi api;
 
@@ -187,12 +204,174 @@ class ObtainingTest extends PluginTestBase {
 
     @Test
     void raritiesWithoutWeightNeverAppear() throws IOException {
-        settings("chance: 100", "", "", "  rarity-weights: {COMMON: 0, UNCOMMON: 0, RARE: 0, EPIC: 0, LEGENDARY: 0,"
-                + " MYTHIC: 0, DIVINE: 1}");
-        NamespacedKey first = on(loot(DUNGEON).getLast()).keySet().iterator().next();
+        settings("chance: 100", "chance: 100", "", ONLY_SUPREME);
+        assertEquals(1, loot(DUNGEON).size(), "no other rarity is possible in chests");
         for (int i = 0; i < 20; i++) {
-            assertEquals(List.of(first), List.copyOf(on(loot(DUNGEON).getLast()).keySet()));
+            assertEquals(Set.of("SUPREME"), rarities(offer(Villager.class, Material.ENCHANTED_BOOK).getResult()));
         }
+    }
+
+    private Set<String> rarities(ItemStack item) {
+        return on(item).keySet().stream().map(id -> api.enchantment(id).orElseThrow().rarity())
+                .collect(Collectors.toSet());
+    }
+
+    @Test
+    void everyRarityOnlyAppearsWhereItBelongs() {
+        Set<String> chests = new TreeSet<>();
+        Set<String> librarians = new TreeSet<>();
+        Set<String> table = new TreeSet<>();
+        for (int i = 0; i < 1500; i++) {
+            chests.addAll(rarities(loot(DUNGEON).getLast()));
+            librarians.addAll(rarities(offer(Villager.class, Material.ENCHANTED_BOOK).getResult()));
+        }
+        for (int i = 0; i < 300; i++) {
+            table.addAll(rarities(enchant(new ItemStack(Material.BOOK), 30, null)));
+        }
+        assertEquals(Set.of("COMMON", "RARE", "EPIC", "SAINT"), chests);
+        assertEquals(Set.of("COMMON", "RARE", "EPIC", "SAINT", "SUPREME"), librarians);
+        assertEquals(Set.of("COMMON", "RARE", "EPIC"), table);
+    }
+
+    private static ItemStack vanillaBook(Enchantment enchantment) {
+        ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
+        book.editMeta(EnchantmentStorageMeta.class, meta -> meta.addStoredEnchant(enchantment, 1, true));
+        return book;
+    }
+
+    private static Set<Enchantment> stored(ItemStack book) {
+        return ((EnchantmentStorageMeta) book.getItemMeta()).getStoredEnchants().keySet();
+    }
+
+    private ItemStack inChest(ItemStack item) {
+        LootTable table = fake(LootTable.class, Map.of("getKey", NamespacedKey.fromString(DUNGEON)));
+        LootGenerateEvent event = new LootGenerateEvent(player.getWorld(), null, null, table, null,
+                new ArrayList<>(List.of(item)), false);
+        event.callEvent();
+        return event.getLoot().getFirst();
+    }
+
+    @Test
+    void chestsNeverHoldMending() throws IOException {
+        for (int i = 0; i < 50; i++) {
+            ItemStack book = inChest(vanillaBook(Enchantment.MENDING));
+            assertEquals(1, stored(book).size());
+            assertFalse(stored(book).contains(Enchantment.MENDING));
+        }
+        assertEquals(Set.of(Enchantment.SWIFT_SNEAK), stored(inChest(vanillaBook(Enchantment.SWIFT_SNEAK))));
+
+        ItemStack sword = new ItemStack(Material.IRON_SWORD);
+        sword.addUnsafeEnchantment(Enchantment.MENDING, 1);
+        sword.addUnsafeEnchantment(Enchantment.SHARPNESS, 3);
+        assertEquals(Map.of(Enchantment.SHARPNESS, 3), inChest(sword).getEnchantments());
+        assertEquals(2, sword.getEnchantments().size(), "the original is not changed");
+
+        settings("", "", "", "  vanilla: {enabled: false}");
+        assertEquals(Set.of(Enchantment.MENDING), stored(inChest(vanillaBook(Enchantment.MENDING))));
+    }
+
+    @Test
+    void fishingAndBarteringGiveNeitherSaintNorSupreme() {
+        Item caught = player.getWorld().dropItem(player.getLocation(), vanillaBook(Enchantment.INFINITY));
+        new PlayerFishEvent(player, caught, new FishHookMock(server, UUID.randomUUID()),
+                PlayerFishEvent.State.CAUGHT_FISH).callEvent();
+        assertFalse(stored(caught.getItemStack()).contains(Enchantment.INFINITY));
+
+        List<ItemStack> outcome = new ArrayList<>(List.of(vanillaBook(Enchantment.SOUL_SPEED),
+                vanillaBook(Enchantment.MENDING)));
+        new PiglinBarterEvent(fake(Piglin.class, Map.of()), new ItemStack(Material.GOLD_INGOT), outcome).callEvent();
+        assertEquals(Set.of(Enchantment.SOUL_SPEED), stored(outcome.getFirst()));
+        assertFalse(stored(outcome.getLast()).contains(Enchantment.MENDING));
+    }
+
+    @Test
+    void mobsDoNotSpawnWithSaintEquipment() {
+        Skeleton skeleton = player.getWorld().spawn(player.getLocation(), Skeleton.class);
+        ItemStack bow = new ItemStack(Material.BOW);
+        bow.addEnchantment(Enchantment.INFINITY, 1);
+        bow.addEnchantment(Enchantment.POWER, 2);
+        skeleton.getEquipment().setItemInMainHand(bow);
+        new CreatureSpawnEvent(skeleton, CreatureSpawnEvent.SpawnReason.DROWNED).callEvent();
+        assertEquals(2, skeleton.getEquipment().getItemInMainHand().getEnchantments().size(), "may be a player's");
+        new CreatureSpawnEvent(skeleton, CreatureSpawnEvent.SpawnReason.NATURAL).callEvent();
+        assertEquals(Map.of(Enchantment.POWER, 2), skeleton.getEquipment().getItemInMainHand().getEnchantments());
+    }
+
+    @Test
+    void librariansChooseVanillaBooksByRarity() throws IOException {
+        settings("", "chance: 0, min-price: 10, max-price: 60", "", ONLY_SUPREME);
+        MerchantRecipe mending = offer(Villager.class, Material.ENCHANTED_BOOK);
+        assertEquals(Set.of(Enchantment.MENDING), stored(mending.getResult()));
+        assertEquals(60, mending.getIngredients().getFirst().getAmount());
+
+        settings("", "chance: 0", "");
+        Set<Enchantment> sold = new HashSet<>();
+        for (int i = 0; i < 300; i++) {
+            sold.addAll(stored(offer(Villager.class, Material.ENCHANTED_BOOK).getResult()));
+        }
+        assertTrue(sold.size() > 15, sold.toString());
+    }
+
+    @Test
+    void tableShowsAndGivesOnlyWhatTheRarityAllows() {
+        EnchantmentOffer[] offers = {null, new EnchantmentOffer(Enchantment.INFINITY, 1, 20),
+                new EnchantmentOffer(Enchantment.POWER, 3, 30)};
+        ItemStack book = new ItemStack(Material.BOOK);
+        new PrepareItemEnchantEvent(seeded(), fake(EnchantmentView.class, Map.of()),
+                player.getLocation().getBlock(), book, offers, 15).callEvent();
+        assertEquals(Enchantment.POWER, offers[2].getEnchantment());
+        Enchantment shown = offers[1].getEnchantment();
+        assertFalse(shown.equals(Enchantment.INFINITY));
+        assertEquals(20, offers[1].getCost());
+
+        Inventory table = server.createInventory(null, InventoryType.DISPENSER);
+        EnchantItemEvent result = new EnchantItemEvent(player, fake(InventoryView.class, Map.of("getTopInventory", table)),
+                player.getLocation().getBlock(), book, 20, Map.of(Enchantment.INFINITY, 1), shown,
+                offers[1].getEnchantmentLevel(), 1);
+        result.callEvent();
+        assertEquals(Map.of(shown, offers[1].getEnchantmentLevel()), result.getEnchantsToAdd());
+    }
+
+    /** MockBukkit has no enchantment seed. */
+    private PlayerMock seeded() {
+        return new PlayerMock(server, "Seeded", UUID.randomUUID()) {
+            @Override
+            public int getEnchantmentSeed() {
+                return -7;
+            }
+        };
+    }
+
+    @Test
+    void oldRaritiesAreReplaced() throws IOException {
+        Path builtin = file("enchantments/builtin/arcane_mending.yml");
+        Files.writeString(builtin, Files.readString(builtin).replace("rarity: SUPREME", "rarity: LEGENDARY")
+                .replace("max-level: 3", "max-level: 4"));
+        Files.writeString(file("enchantments/custom/old.yml"), """
+                schema-version: 1
+                id: t:old
+                display: {name: Old}
+                settings: {max-level: 1, rarity: LEGENDARY}
+                targets: {groups: [SWORDS]}
+                activation: {trigger: player_attack}
+                effects: [{type: ignite, duration-ticks: 40}]
+                """);
+        String answer = run("be reload");
+        assertTrue(answer.contains("Reloaded") && answer.contains("'LEGENDARY' no longer exists, SAINT"), answer);
+        assertFalse(answer.contains("arcane_mending"), answer);
+        var mending = api.enchantment(new NamespacedKey("burenchant", "arcane_mending")).orElseThrow();
+        assertEquals("SUPREME", mending.rarity());
+        assertEquals(4, mending.maxLevel(), "other changes stay");
+        assertEquals("SAINT", api.enchantment(new NamespacedKey("t", "old")).orElseThrow().rarity());
+    }
+
+    @Test
+    void raritiesCanBeLookedUpAndChanged() throws IOException {
+        String answer = run("be rarities");
+        assertTrue(answer.contains("SUPREME (2%): librarian trades\n  BurEnchant: 7\n  Vanilla: Mending"), answer);
+        settings("", "", "", "  vanilla: {rarities: {SUPREME: [mending, minecraft:sharpness]}}");
+        assertTrue(run("be rarities").contains("Vanilla: Mending, Sharpness"));
+        assertFalse(stored(inChest(vanillaBook(Enchantment.SHARPNESS))).contains(Enchantment.SHARPNESS));
     }
 
     @Test
@@ -205,12 +384,12 @@ class ObtainingTest extends PluginTestBase {
         assertEquals(5, offer.getVillagerExperience());
 
         only("inferno");
-        settings("", "chance: 100, min-price: 10, max-price: 24", "");
+        settings("", "chance: 100, min-price: 10, max-price: 20", "");
         for (int i = 0; i < 50; i++) {
             MerchantRecipe inferno = offer(Villager.class, Material.ENCHANTED_BOOK);
             int level = on(inferno.getResult()).values().iterator().next();
-            // Legendary is the fifth of seven rarities, each worth two emeralds here.
-            assertEquals(Math.round(18 + 2 * level / 5.0), inferno.getIngredients().getFirst().getAmount());
+            // Epic is the third of five rarities, each worth two emeralds here.
+            assertEquals(Math.round(14 + 2 * level / 5.0), inferno.getIngredients().getFirst().getAmount());
         }
     }
 
@@ -282,10 +461,12 @@ class ObtainingTest extends PluginTestBase {
     @Test
     void wrongSettingsAreReported() throws IOException {
         Files.writeString(file("config.yml"), "config-version: 1\nobtaining:\n  looting: {enabled: maybe, chance: 101}\n"
-                + "  trading: {min-price: 20, max-price: 10}\n");
+                + "  trading: {min-price: 20, max-price: 10}\n"
+                + "  vanilla: {rarities: {EPIC: [mending], SAINT: [mending]}}\n");
         String answer = run("be reload");
         assertTrue(answer.contains("obtaining.looting.enabled") && answer.contains("obtaining.looting.chance")
-                && answer.contains("obtaining.trading.min-price"), answer);
+                && answer.contains("obtaining.trading.min-price")
+                && answer.contains("obtaining.vanilla.rarities.SAINT"), answer);
         assertEquals(2, loot(DUNGEON).size(), "the previous settings stay");
     }
 }

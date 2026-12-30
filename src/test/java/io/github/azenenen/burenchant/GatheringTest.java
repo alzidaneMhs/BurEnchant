@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.azenenen.burenchant.api.BurEnchantApi;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -70,6 +72,39 @@ class GatheringTest extends PluginTestBase {
 
         new BlockBreakEvent(stone, player).callEvent();
         assertEquals(Material.STONE, stone.getType());
+    }
+
+    @Test
+    void blockGroupsCanBeUsedToFellTrees() throws IOException {
+        Files.writeString(file("enchantments/custom/timber.yml"), """
+                schema-version: 1
+                id: burenchant:my_timber
+                display: {name: Timber}
+                settings: {max-level: 1}
+                targets: {groups: [AXES]}
+                activation: {trigger: block_break}
+                conditions: {all: [{type: player_is_sneaking, expected: false}]}
+                effects: [{type: vein_mining, materials: ["#logs"], max-blocks: 48}]
+                """);
+        player.setOp(true);
+        assertTrue(run("be reload").contains("Reloaded"));
+        hold(Material.DIAMOND_AXE, "my_timber");
+        for (int x = 0; x < 6; x++) {
+            block(x, Material.OAK_LOG);
+        }
+        Block plank = block(6, Material.OAK_PLANKS);
+        player.getWorld().loadChunk(0, 0);
+        player.setSneaking(true);
+        new BlockBreakEvent(player.getWorld().getBlockAt(0, 10, 0), player).callEvent();
+        assertEquals(Material.OAK_LOG, player.getWorld().getBlockAt(1, 10, 0).getType());
+        player.setSneaking(false);
+        new BlockBreakEvent(plank, player).callEvent();
+        assertEquals(Material.OAK_LOG, player.getWorld().getBlockAt(5, 10, 0).getType());
+        new BlockBreakEvent(player.getWorld().getBlockAt(0, 10, 0), player).callEvent();
+        for (int x = 1; x < 6; x++) {
+            assertEquals(Material.AIR, player.getWorld().getBlockAt(x, 10, 0).getType());
+        }
+        assertEquals(Material.OAK_PLANKS, plank.getType());
     }
 
     @Test

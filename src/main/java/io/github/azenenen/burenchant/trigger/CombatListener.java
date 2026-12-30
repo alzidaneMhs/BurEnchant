@@ -1,12 +1,15 @@
 package io.github.azenenen.burenchant.trigger;
 
 import io.github.azenenen.burenchant.engine.EnchantmentEngine;
+import io.github.azenenen.burenchant.engine.ItemSource;
 import io.github.azenenen.burenchant.engine.TriggerContext;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Material;
+import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -96,17 +99,33 @@ public final class CombatListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onLaunch(ProjectileLaunchEvent event) {
-        if (event.getEntity().getShooter() instanceof Player player) {
-            engine.fire(new TriggerContext(Triggers.PROJECTILE_LAUNCH, player));
-        }
+        fireProjectile(Triggers.PROJECTILE_LAUNCH, event.getEntity(), null);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHit(ProjectileHitEvent event) {
-        if (event.getEntity().getShooter() instanceof Player player) {
-            LivingEntity target = event.getHitEntity() instanceof LivingEntity living
-                    && !(living instanceof ArmorStand) ? living : null;
-            engine.fire(new TriggerContext(Triggers.PROJECTILE_HIT, player).withTarget(target));
+        fireProjectile(Triggers.PROJECTILE_HIT, event.getEntity(), event.getHitEntity() instanceof LivingEntity living
+                && !(living instanceof ArmorStand) ? living : null);
+    }
+
+    /**
+     * Arrows and tridents know what shot them. For everything else the item in the hand counts, but a bow has nothing
+     * to do with a snowball thrown by the other hand.
+     */
+    private void fireProjectile(String trigger, Projectile projectile, LivingEntity target) {
+        if (!engine.isUsed(trigger) || !(projectile.getShooter() instanceof Player player)) {
+            return;
+        }
+        TriggerContext context = new TriggerContext(trigger, player).withTarget(target);
+        ItemStack weapon = projectile instanceof AbstractArrow arrow ? arrow.getWeapon() : null;
+        if (weapon != null) {
+            engine.fire(context, List.of(new ItemSource(null, weapon)));
+            return;
+        }
+        Material held = player.getInventory().getItemInMainHand().getType();
+        if (projectile instanceof AbstractArrow || projectile instanceof Firework
+                || held != Material.BOW && held != Material.CROSSBOW) {
+            engine.fire(context);
         }
     }
 

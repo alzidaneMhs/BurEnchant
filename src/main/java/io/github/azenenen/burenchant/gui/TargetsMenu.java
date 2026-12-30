@@ -5,6 +5,7 @@ import io.github.azenenen.burenchant.core.Services;
 import io.github.azenenen.burenchant.core.Text;
 import io.github.azenenen.burenchant.definition.TargetGroup;
 import io.github.azenenen.burenchant.definition.Targets;
+import io.github.azenenen.burenchant.pack.Icon;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -38,7 +39,7 @@ final class TargetsMenu extends EditorPart {
                     });
         }
         List<String> materials = draft.texts("targets", "materials");
-        button(27, icon(Material.ARROW, text(MessageKey.GUI_BACK)),
+        button(27, icon(Icon.BACK, text(MessageKey.GUI_BACK)),
                 click -> new EditorMenu(services, player, draft).open());
         button(30, icon(Material.NAME_TAG, text(MessageKey.TARGETS_MATERIALS), current(materials),
                 text(MessageKey.GUI_CLICK_CHANGE), text(MessageKey.BINDING_RESET_HINT)), click -> {

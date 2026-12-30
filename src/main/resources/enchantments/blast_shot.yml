@@ -1,0 +1,43 @@
+schema-version: 1
+id: burenchant:blast_shot
+
+display:
+  name: "<red>Blast Shot"
+  description:
+    - "<gray>Your shots explode and hurt every monster around the target."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: SUPREME
+  category: COMBAT
+  priority: 0
+
+obtaining:
+  looting: false
+  trading: true
+  enchanting-table: false
+
+targets:
+  groups: [BOWS, CROSSBOWS]
+
+activation:
+  trigger: projectile_hit
+  chance: 100
+  cooldown:
+    duration-ticks: 40
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: explosion_damage
+    damage: {base: 8, per-level: 3}
+    radius: {base: 3, per-level: 0.5}
+    max-targets: 8
+    affect-players: false
+  - type: sound
+    sound: minecraft:entity.generic.explode
+    volume: 0.8
+
+conflicts:
+  - burenchant:gravity_shot

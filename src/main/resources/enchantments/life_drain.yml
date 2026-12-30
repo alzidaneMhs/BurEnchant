@@ -1,0 +1,43 @@
+schema-version: 1
+id: burenchant:life_drain
+
+display:
+  name: "<dark_red>Life Drain"
+  description:
+    - "<gray>Chance to drain life from the monsters around your target."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: SAINT
+  category: MAGIC
+  priority: 0
+
+obtaining:
+  looting: true
+  trading: true
+  enchanting-table: false
+
+targets:
+  groups: [SWORDS]
+
+activation:
+  trigger: player_attack
+  chance: {base: 10, per-level: 5}
+  cooldown:
+    duration-ticks: 160
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: life_drain
+    damage: {base: 2, per-level: 1}
+    heal-percent: 50
+    radius: 4
+    max-targets: {base: 2, per-level: 1}
+  - type: particle
+    particle: WITCH
+    count: 15
+
+conflicts:
+  - burenchant:lifesteal

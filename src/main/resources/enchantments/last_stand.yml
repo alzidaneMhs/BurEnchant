@@ -9,14 +9,14 @@ display:
 settings:
   enabled: true
   max-level: 3
-  rarity: LEGENDARY
+  rarity: SAINT
   category: DEFENSE
   priority: 0
 
 obtaining:
   looting: true
   trading: true
-  enchanting-table: true
+  enchanting-table: false
 
 targets:
   groups: [CHESTPLATES]
@@ -44,6 +44,3 @@ effects:
     amplifier: {base: 0, per-level: 1}
   - type: sound
     sound: minecraft:item.shield.block
-
-conflicts:
-  - burenchant:phoenix

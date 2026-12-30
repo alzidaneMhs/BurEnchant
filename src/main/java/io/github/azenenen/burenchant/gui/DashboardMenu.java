@@ -6,6 +6,7 @@ import io.github.azenenen.burenchant.core.MessageKey;
 import io.github.azenenen.burenchant.core.Permissions;
 import io.github.azenenen.burenchant.core.Services;
 import io.github.azenenen.burenchant.engine.RegisteredEnchantment;
+import io.github.azenenen.burenchant.pack.Icon;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
@@ -63,8 +64,8 @@ final class DashboardMenu extends Menu {
         });
         button(16, icon(issues.isEmpty() ? Material.LIME_DYE : Material.REDSTONE_TORCH, text(MessageKey.ADMIN_ISSUES,
                 Placeholder.unparsed("count", "" + issues.size()))), click -> showIssues(issues));
-        button(18, icon(Material.ARROW, text(MessageKey.GUI_BACK)), click -> parent.open());
-        button(26, icon(Material.BARRIER, text(MessageKey.GUI_CLOSE)), click -> player.closeInventory());
+        button(18, icon(Icon.BACK, text(MessageKey.GUI_BACK)), click -> parent.open());
+        button(26, icon(Icon.CLOSE, text(MessageKey.GUI_CLOSE)), click -> player.closeInventory());
     }
 
     private void showIssues(List<ConfigIssue> issues) {

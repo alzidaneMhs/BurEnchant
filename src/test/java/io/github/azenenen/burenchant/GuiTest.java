@@ -60,6 +60,26 @@ class GuiTest extends PluginTestBase {
     }
 
     @Test
+    void playersNeverSeeUnderscoresInNames() {
+        for (int page = 1; page <= 10; page++) {
+            String list = run("be list " + page);
+            assertFalse(list.contains("_"), list);
+        }
+        String rarities = run("be rarities");
+        assertTrue(rarities.contains("Fire Protection"), rarities);
+        assertFalse(rarities.contains("_"), rarities);
+        var api = server.getServicesManager().load(BurEnchantApi.class);
+        api.enchantments().forEach(enchantment -> {
+            player.performCommand("be info " + enchantment.id().getKey());
+            ItemStack shown = menu().getItem(4);
+            assertFalse(name(shown).contains("_"), name(shown));
+            assertFalse(shown.lore().isEmpty());
+            shown.lore().stream().map(PlainTextComponentSerializer.plainText()::serialize)
+                    .forEach(line -> assertFalse(line.contains("_"), line));
+        });
+    }
+
+    @Test
     void playersBrowseButSeeNoAdministration() {
         player.performCommand("be");
         assertThrowsNoButton("Administration");
@@ -117,7 +137,7 @@ class GuiTest extends PluginTestBase {
         press("Browse enchantments");
         assertEquals(36, shown().size());
         press("Next page");
-        assertEquals(4, shown().size());
+        assertEquals(21, shown().size());
         press("Found in");
         assertTrue(shown().contains("Aquatic") && !shown().contains("Inferno"), "looting " + shown());
         press("Found in");
@@ -232,7 +252,7 @@ class GuiTest extends PluginTestBase {
 
         String yaml = Files.readString(file("enchantments/custom/test.storm.yml"));
         assertTrue(yaml.contains("per-level: 1.5"), yaml);
-        assertTrue(run("be reload").contains("Reloaded. 41"));
+        assertTrue(run("be reload").contains("Reloaded. 58"));
         assertFalse(chat().contains("ERROR"));
         player.getInventory().setItemInMainHand(new ItemStack(Material.IRON_SWORD));
         assertTrue(run("be apply test:storm 3").contains("Applied Storm"));

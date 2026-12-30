@@ -6,7 +6,8 @@ Enchantment library and custom enchantment framework for Paper and Purpur server
 > a simulated server only. Try it on a test server before using it anywhere important. See
 > [implementation status](docs/IMPLEMENTATION_STATUS.md).
 
-- 40 included enchantments, all of them editable YAML files.
+- 57 included enchantments, all of them editable YAML files.
+- Five rarities. An optional resource pack gives each one its own animated book, and the menus their own look.
 - Create your own in a menu or in YAML, from triggers, conditions and effects.
 - Books, anvil and drag-and-drop application.
 - Found in chests, sold by librarians and given by the enchanting table. Each can be switched on or off.
@@ -18,6 +19,7 @@ Enchantment library and custom enchantment framework for Paper and Purpur server
 2. `/be` opens the menu.
 3. `/be give <player> inferno 3` gives a book. Combine it with a sword in an anvil, or click it onto the sword.
 4. `/be create` starts the editor.
+5. For the animated books and menus, see [resource pack](docs/CONFIGURATION.md#resource-pack).
 
 ## Requirements
 
@@ -33,7 +35,7 @@ Building needs JDK 25, because the compatibility check reads the 26.x API.
 ./gradlew build
 ```
 
-The plugin is written to `build/libs/BurEnchant-<version>.jar`. `build` also runs the unit tests and
+The plugin is written to `build/libs/BurEnchant-<version>.jar`, the resource pack next to it. `build` also runs the unit tests and
 compiles the sources against newer Paper APIs.
 
 If Gradle stops with `Unable to establish loopback connection` on Windows, Java cannot create its

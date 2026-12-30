@@ -9,7 +9,7 @@ display:
 settings:
   enabled: true
   max-level: 4
-  rarity: UNCOMMON
+  rarity: COMMON
   category: MOVEMENT
   priority: 0
 

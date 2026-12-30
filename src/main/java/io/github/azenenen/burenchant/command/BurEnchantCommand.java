@@ -3,10 +3,13 @@ package io.github.azenenen.burenchant.command;
 import io.github.azenenen.burenchant.core.ConfigIssue;
 import io.github.azenenen.burenchant.core.ConfigurationService.ReloadResult;
 import io.github.azenenen.burenchant.core.MessageKey;
+import io.github.azenenen.burenchant.core.ObtainingSettings;
 import io.github.azenenen.burenchant.core.Permissions;
 import io.github.azenenen.burenchant.core.Services;
+import io.github.azenenen.burenchant.core.Text;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
 import io.github.azenenen.burenchant.definition.EnchantmentId;
+import io.github.azenenen.burenchant.definition.Rarity;
 import io.github.azenenen.burenchant.engine.RegisteredEnchantment;
 import io.github.azenenen.burenchant.gui.Descriptions;
 import io.github.azenenen.burenchant.gui.Menus;
@@ -14,6 +17,8 @@ import io.github.azenenen.burenchant.item.ApplicationListener;
 import io.github.azenenen.burenchant.item.EnchantmentItems.Problem;
 import io.github.azenenen.burenchant.item.EnchantmentItems.Result;
 import io.github.azenenen.burenchant.item.ItemEnchantments;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -22,14 +27,17 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -86,6 +94,7 @@ public final class BurEnchantCommand implements TabExecutor {
         add("list", Permissions.USE, "[page]", 0, MessageKey.HELP_LIST, this::list, none);
         add("info", Permissions.USE, "<id>", 1, MessageKey.HELP_INFO, this::info, (sender, args, index) ->
                 index == 0 ? visible(sender).map(entry -> shortId(entry.definition().id())) : Stream.empty());
+        add("rarities", Permissions.USE, "", 0, MessageKey.HELP_RARITIES, (sender, args) -> rarities(sender), none);
         add("give", Permissions.GIVE, "<player> <id> [level]", 2, MessageKey.HELP_GIVE, this::give,
                 (sender, args, index) -> switch (index) {
                     case 0 -> services.plugin().getServer().getOnlinePlayers().stream().map(Player::getName);
@@ -209,6 +218,29 @@ public final class BurEnchantCommand implements TabExecutor {
                         Placeholder.unparsed("id", entry.definition().id().toString()),
                         Placeholder.component("state", entry.definition().enabled() ? Component.empty()
                                 : services.messages().render(MessageKey.LIST_DISABLED)))));
+    }
+
+    private void rarities(CommandSender sender) {
+        ObtainingSettings settings = services.configuration().active().settings().obtaining();
+        int total = settings.rarityWeights().values().stream().mapToInt(Integer::intValue).sum();
+        for (Rarity rarity : Rarity.values()) {
+            double chance = total == 0 ? 0 : 100.0 * settings.rarityWeights().get(rarity) / total;
+            sender.sendMessage(services.messages().render(MessageKey.RARITY_ENTRY,
+                    Placeholder.component("rarity", Component.text(rarity.name(), rarity.color())),
+                    Placeholder.unparsed("chance", Text.number(Math.round(chance * 10) / 10.0)),
+                    Placeholder.component("sources", Descriptions.sources(services, rarity.sources()))));
+            sender.sendMessage(services.messages().render(MessageKey.RARITY_COUNT, Placeholder.unparsed("count",
+                    "" + visible(sender).filter(entry -> entry.definition().rarity() == rarity).count())));
+            if (settings.vanillaRules()) {
+                sender.sendMessage(services.messages().render(MessageKey.RARITY_VANILLA, Placeholder.unparsed("names",
+                        RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT)
+                                .stream().map(Enchantment::getKey)
+                                .filter(key -> settings.vanillaRarity(key) == rarity)
+                                .map(key -> key.getNamespace().equals(NamespacedKey.MINECRAFT)
+                                        ? Text.words(key.getKey()) : key.toString())
+                                .sorted().collect(Collectors.joining(", ")))));
+            }
+        }
     }
 
     private void info(CommandSender sender, List<String> args) throws CommandProblem {

@@ -1,0 +1,195 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/enchanted_book"
+    },
+    "entries": [
+      {
+        "threshold": 861001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/book_common"
+        }
+      },
+      {
+        "threshold": 861002,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/book_rare"
+        }
+      },
+      {
+        "threshold": 861003,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/book_epic"
+        }
+      },
+      {
+        "threshold": 861004,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/book_saint"
+        }
+      },
+      {
+        "threshold": 861005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/book_supreme"
+        }
+      },
+      {
+        "threshold": 861006,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/enchanted_book"
+        }
+      },
+      {
+        "threshold": 861101,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_back"
+        }
+      },
+      {
+        "threshold": 861102,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_close"
+        }
+      },
+      {
+        "threshold": 861103,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_previous"
+        }
+      },
+      {
+        "threshold": 861104,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_next"
+        }
+      },
+      {
+        "threshold": 861105,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_page"
+        }
+      },
+      {
+        "threshold": 861106,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_browse"
+        }
+      },
+      {
+        "threshold": 861107,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_help"
+        }
+      },
+      {
+        "threshold": 861108,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_admin"
+        }
+      },
+      {
+        "threshold": 861109,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_category"
+        }
+      },
+      {
+        "threshold": 861110,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_rarity"
+        }
+      },
+      {
+        "threshold": 861111,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_search"
+        }
+      },
+      {
+        "threshold": 861112,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_held"
+        }
+      },
+      {
+        "threshold": 861113,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_new"
+        }
+      },
+      {
+        "threshold": 861114,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_source"
+        }
+      },
+      {
+        "threshold": 861115,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_gem_common"
+        }
+      },
+      {
+        "threshold": 861116,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_gem_rare"
+        }
+      },
+      {
+        "threshold": 861117,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_gem_epic"
+        }
+      },
+      {
+        "threshold": 861118,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_gem_saint"
+        }
+      },
+      {
+        "threshold": 861119,
+        "model": {
+          "type": "minecraft:model",
+          "model": "burenchant:item/icon_gem_supreme"
+        }
+      },
+      {
+        "threshold": 861120,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/enchanted_book"
+        }
+      }
+    ]
+  }
+}

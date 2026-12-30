@@ -62,12 +62,42 @@ obtaining:
     enabled: true
     chance: 15
 
-  # How often a rarity is chosen compared to the others. 0 is never.
+  # Where each rarity can be found, no matter what the settings above say:
+  #   COMMON, RARE, EPIC   chests, librarians and the enchanting table
+  #   SAINT                chests and librarians
+  #   SUPREME              only librarians
+  # These numbers tell how often each one is chosen compared to the others. They add
+  # up to 100, so they are percentages wherever all five are possible. 0 is never.
   rarity-weights:
-    COMMON: 40
-    UNCOMMON: 30
-    RARE: 20
-    EPIC: 10
-    LEGENDARY: 5
-    MYTHIC: 2
-    DIVINE: 1
+    COMMON: 50
+    RARE: 28
+    EPIC: 14
+    SAINT: 6
+    SUPREME: 2
+
+  # The enchantments of the game itself follow the same rules. Items players already
+  # have and offers villagers already made do not change.
+  vanilla:
+    enabled: true
+    # Everything that is not listed is COMMON.
+    rarities:
+      RARE: [unbreaking, fire_aspect, sweeping_edge, thorns, depth_strider, frost_walker, flame, piercing, quick_charge, riptide, luck_of_the_sea]
+      EPIC: [fortune, looting, silk_touch, soul_speed, multishot, channeling, breach]
+      SAINT: [infinity, swift_sneak, wind_burst]
+      SUPREME: [mending]
+
+# Animated books for each rarity, and menus with pictures.
+resource-pack:
+  # Direct download link of BurEnchant-ResourcePack.zip (this folder has a copy).
+  # Players are asked to load it when they join. Empty: nothing is sent.
+  url: ""
+  # SHA-1 of the file behind the link. Empty: that of the included pack.
+  sha1: ""
+  # Whether players who say no have to leave.
+  required: false
+  # Who sees the menus with pictures:
+  #   AUTO    players who loaded the pack from the link above
+  #   ALWAYS  everybody. For servers that send the pack in another way. Players
+  #           without it see broken titles and wrong buttons
+  #   NEVER   nobody
+  menus: AUTO

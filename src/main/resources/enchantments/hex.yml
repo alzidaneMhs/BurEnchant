@@ -1,0 +1,42 @@
+schema-version: 1
+id: burenchant:hex
+
+display:
+  name: "<dark_purple>Hex"
+  description:
+    - "<gray>Chance to curse enemies with weakness and wither."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: EPIC
+  category: MAGIC
+  priority: 0
+
+obtaining:
+  looting: true
+  trading: true
+  enchanting-table: true
+
+targets:
+  groups: [SWORDS, AXES]
+
+activation:
+  trigger: player_attack
+  chance: {base: 10, per-level: 5}
+  cooldown:
+    duration-ticks: 100
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: weakness
+    duration-ticks: {base: 60, per-level: 20}
+  - type: wither
+    duration-ticks: {base: 40, per-level: 20}
+  - type: particle
+    particle: WITCH
+    count: 15
+
+conflicts:
+  - burenchant:venomous

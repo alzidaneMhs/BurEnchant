@@ -9,14 +9,14 @@ display:
 settings:
   enabled: true
   max-level: 3
-  rarity: LEGENDARY
+  rarity: SAINT
   category: SPECIAL
   priority: 0
 
 obtaining:
   looting: true
   trading: true
-  enchanting-table: true
+  enchanting-table: false
 
 targets:
   groups: [WEAPONS]

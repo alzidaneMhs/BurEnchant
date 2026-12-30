@@ -13,6 +13,8 @@ import io.github.azenenen.burenchant.core.ReloadService;
 import io.github.azenenen.burenchant.core.Services;
 import io.github.azenenen.burenchant.custom.DefinitionCodec;
 import io.github.azenenen.burenchant.custom.DefinitionManager;
+import io.github.azenenen.burenchant.effect.CarriedItems;
+import io.github.azenenen.burenchant.effect.Corruption;
 import io.github.azenenen.burenchant.effect.Effects;
 import io.github.azenenen.burenchant.engine.ComponentTypes;
 import io.github.azenenen.burenchant.engine.CooldownService;
@@ -24,7 +26,10 @@ import io.github.azenenen.burenchant.gui.MenuListener;
 import io.github.azenenen.burenchant.item.ApplicationListener;
 import io.github.azenenen.burenchant.item.EnchantmentItems;
 import io.github.azenenen.burenchant.obtaining.ObtainingListener;
+import io.github.azenenen.burenchant.obtaining.VanillaListener;
+import io.github.azenenen.burenchant.pack.ResourcePack;
 import io.github.azenenen.burenchant.trigger.BlockListener;
+import io.github.azenenen.burenchant.trigger.FishingListener;
 import io.github.azenenen.burenchant.trigger.CombatListener;
 import io.github.azenenen.burenchant.trigger.PassiveTask;
 import io.github.azenenen.burenchant.trigger.PlayerListener;
@@ -53,7 +58,8 @@ public class BurEnchantPlugin extends JavaPlugin {
         ComponentTypes types = new ComponentTypes();
         Triggers.register(types.triggers());
         Conditions.register(types.conditions());
-        Effects.register(types.effects());
+        Corruption corruption = new Corruption();
+        Effects.register(types.effects(), corruption);
 
         EnchantmentRegistry registry = new EnchantmentRegistry();
         DefinitionCodec codec = new DefinitionCodec(types);
@@ -75,8 +81,10 @@ public class BurEnchantPlugin extends JavaPlugin {
                 () -> configuration.active().settings().debug());
         EnchantmentItems items = new EnchantmentItems(registry);
         ChatPrompts prompts = new ChatPrompts(this, () -> configuration.active().messages());
+        ResourcePack pack = new ResourcePack(configuration, getLogger());
+        pack.extract(getDataFolder().toPath(), this::getResource);
         Services services = new Services(this, configuration, new ReloadService(configuration, definitions), types,
-                registry, definitions, codec, items, prompts, new DraftStore(), debug);
+                registry, definitions, codec, items, prompts, new DraftStore(), debug, pack);
         EnchantmentEngine engine = new EnchantmentEngine(types, registry, new CooldownService(System::nanoTime),
                 () -> ThreadLocalRandom.current().nextDouble(), activation -> new EnchantmentActivateEvent(
                         activation.context().player(), ApiImplementation.toKey(activation.definition().id()),
@@ -85,11 +93,18 @@ public class BurEnchantPlugin extends JavaPlugin {
         menus = new MenuListener(this);
         listen(new CombatListener(engine));
         listen(new BlockListener(engine));
+        listen(new FishingListener(engine));
         listen(new PlayerListener(engine));
+        listen(new CarriedItems());
         listen(new ApplicationListener(configuration, registry, items));
         listen(new ObtainingListener(this, configuration, registry, items,
                 () -> ThreadLocalRandom.current().nextDouble()));
+        VanillaListener vanilla = new VanillaListener(configuration, registry,
+                () -> ThreadLocalRandom.current().nextDouble());
+        listen(vanilla);
+        vanilla.registerVaults(this);
         listen(prompts);
+        listen(pack);
         listen(menus);
         listen(new Listener() {
             @EventHandler
@@ -99,6 +114,12 @@ public class BurEnchantPlugin extends JavaPlugin {
         });
         getServer().getScheduler().runTaskTimer(this, new PassiveTask(getServer(), engine,
                 () -> configuration.active().settings().passiveSeconds()), TICKS_PER_SECOND, TICKS_PER_SECOND);
+
+        getServer().getScheduler().runTaskTimer(this, () -> {
+            if (!corruption.isEmpty()) {
+                engine.runAsEffect(corruption::tick);
+            }
+        }, 1, 1);
 
         PluginCommand command = Objects.requireNonNull(getCommand("burenchant"), "burenchant command in plugin.yml");
         BurEnchantCommand executor = new BurEnchantCommand(services, this::logReload);

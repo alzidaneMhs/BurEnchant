@@ -1,0 +1,41 @@
+schema-version: 1
+id: burenchant:plaguebringer
+
+display:
+  name: "<dark_green>Plaguebringer"
+  description:
+    - "<gray>Your hits corrupt enemies. Corruption hurts"
+    - "<gray>them every second and spreads to others nearby."
+
+settings:
+  enabled: true
+  max-level: 1
+  rarity: SUPREME
+  category: COMBAT
+  priority: 0
+
+obtaining:
+  looting: false
+  trading: true
+  enchanting-table: false
+
+targets:
+  groups: [SWORDS]
+
+activation:
+  trigger: player_attack
+  chance: 100
+  cooldown:
+    duration-ticks: 0
+    scope: PLAYER
+  allow-trigger-chain: false
+
+effects:
+  - type: corruption
+    # Every second, before armor.
+    damage: 2
+    duration-ticks: 120
+    spread-radius: 4
+    # How many monsters one infection can reach in total.
+    spread-targets: 6
+    affect-players: false

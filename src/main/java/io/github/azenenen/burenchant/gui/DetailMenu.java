@@ -8,6 +8,8 @@ import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
 import io.github.azenenen.burenchant.definition.EnchantmentId;
 import io.github.azenenen.burenchant.definition.ObtainSource;
 import io.github.azenenen.burenchant.engine.RegisteredEnchantment;
+import io.github.azenenen.burenchant.pack.Background;
+import io.github.azenenen.burenchant.pack.Icon;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +29,9 @@ final class DetailMenu extends Menu {
     private final EnchantmentId id;
 
     DetailMenu(Services services, Player player, Menu parent, EnchantmentId id) {
-        super(services, player, Permissions.USE, 3, services.messages().render(MessageKey.DETAIL_TITLE));
+        super(services, player, Permissions.USE, 3, services.messages().render(MessageKey.DETAIL_TITLE),
+                services.registry().snapshot().definition(id).map(EnchantmentDefinition::rarity)
+                        .map(Background::detail).orElse(Background.plain(3)));
         this.parent = parent;
         this.id = id;
     }
@@ -35,8 +39,8 @@ final class DetailMenu extends Menu {
     /** Looks the enchantment up every time, because it may have changed since the menu opened. */
     @Override
     protected void draw() {
-        button(18, icon(Material.ARROW, text(MessageKey.GUI_BACK)), click -> parent.open());
-        button(26, icon(Material.BARRIER, text(MessageKey.GUI_CLOSE)), click -> player.closeInventory());
+        button(18, icon(Icon.BACK, text(MessageKey.GUI_BACK)), click -> parent.open());
+        button(26, icon(Icon.CLOSE, text(MessageKey.GUI_CLOSE)), click -> player.closeInventory());
         RegisteredEnchantment entry = services.registry().snapshot().find(id).orElse(null);
         if (entry == null) {
             show(4, icon(Material.BARRIER, text(MessageKey.UNKNOWN_ENCHANTMENT,
@@ -45,8 +49,10 @@ final class DetailMenu extends Menu {
         }
         EnchantmentDefinition definition = entry.definition();
         List<Component> lore = new ArrayList<>(Descriptions.details(services, definition));
-        lore.add(Component.text(id.toString(), NamedTextColor.DARK_GRAY));
-        show(4, icon(Material.ENCHANTED_BOOK, Descriptions.nameWithBadge(services, definition), lore));
+        if (player.hasPermission(Permissions.ADMIN)) {
+            lore.add(Component.text(id.toString(), NamedTextColor.DARK_GRAY));
+        }
+        show(4, bookIcon(definition.rarity(), Descriptions.nameWithBadge(services, definition), lore));
 
         button(10, Permissions.ADMIN, icon(Material.WRITABLE_BOOK, text(MessageKey.DETAIL_YAML), yaml(definition)),
                 click -> { });
@@ -90,17 +96,22 @@ final class DetailMenu extends Menu {
     }
 
     private void sourceButton(int slot, ObtainSource source, EnchantmentDefinition definition) {
-        boolean on = definition.sources().contains(source);
+        boolean possible = definition.rarity().sources().contains(source);
+        boolean on = possible && definition.sources().contains(source);
         List<Component> lore = new ArrayList<>();
         lore.add(text(on ? MessageKey.INFO_STATE_ON : MessageKey.INFO_STATE_OFF));
-        if (!services.configuration().active().settings().obtaining().enabled().contains(source)) {
+        if (!possible) {
+            lore.add(text(MessageKey.DETAIL_SOURCE_RARITY));
+        } else if (!services.configuration().active().settings().obtaining().enabled().contains(source)) {
             lore.add(text(MessageKey.DETAIL_SOURCE_OFF));
         }
         button(slot, Permissions.EDIT, icon(Descriptions.icon(source), text(MessageKey.SOURCE_TOGGLE,
                 Placeholder.component("source", Descriptions.source(services, source))), lore), click ->
                 run(entry -> {
-                    services.definitions().setObtainable(entry, source,
-                            !entry.definition().sources().contains(source));
+                    if (possible) {
+                        services.definitions().setObtainable(entry, source,
+                                !entry.definition().sources().contains(source));
+                    }
                     redraw();
                 }));
     }

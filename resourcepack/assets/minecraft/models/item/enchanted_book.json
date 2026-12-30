@@ -1,0 +1,164 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/enchanted_book"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 861001
+      },
+      "model": "burenchant:item/book_common"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861002
+      },
+      "model": "burenchant:item/book_rare"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861003
+      },
+      "model": "burenchant:item/book_epic"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861004
+      },
+      "model": "burenchant:item/book_saint"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861005
+      },
+      "model": "burenchant:item/book_supreme"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861006
+      },
+      "model": "burenchant:item/plain_book"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861101
+      },
+      "model": "burenchant:item/icon_back"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861102
+      },
+      "model": "burenchant:item/icon_close"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861103
+      },
+      "model": "burenchant:item/icon_previous"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861104
+      },
+      "model": "burenchant:item/icon_next"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861105
+      },
+      "model": "burenchant:item/icon_page"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861106
+      },
+      "model": "burenchant:item/icon_browse"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861107
+      },
+      "model": "burenchant:item/icon_help"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861108
+      },
+      "model": "burenchant:item/icon_admin"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861109
+      },
+      "model": "burenchant:item/icon_category"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861110
+      },
+      "model": "burenchant:item/icon_rarity"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861111
+      },
+      "model": "burenchant:item/icon_search"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861112
+      },
+      "model": "burenchant:item/icon_held"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861113
+      },
+      "model": "burenchant:item/icon_new"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861114
+      },
+      "model": "burenchant:item/icon_source"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861115
+      },
+      "model": "burenchant:item/icon_gem_common"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861116
+      },
+      "model": "burenchant:item/icon_gem_rare"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861117
+      },
+      "model": "burenchant:item/icon_gem_epic"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861118
+      },
+      "model": "burenchant:item/icon_gem_saint"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861119
+      },
+      "model": "burenchant:item/icon_gem_supreme"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 861120
+      },
+      "model": "burenchant:item/plain_book"
+    }
+  ]
+}

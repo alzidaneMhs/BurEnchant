@@ -32,3 +32,6 @@ activation:
 effects:
   - type: poison
     duration-ticks: {base: 60, per-level: 20}
+
+conflicts:
+  - burenchant:hex

@@ -1,0 +1,128 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\ue000": -8,
+        "\ue001": -169
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/rows_2.png",
+      "ascent": 13,
+      "height": 150,
+      "chars": [
+        "\ue100"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/rows_3.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue101"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/rows_4.png",
+      "ascent": 13,
+      "height": 186,
+      "chars": [
+        "\ue102"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/rows_5.png",
+      "ascent": 13,
+      "height": 204,
+      "chars": [
+        "\ue103"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/rows_6.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue104"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/main.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue105"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/main_admin.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue106"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/browser.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue107"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/detail_common.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue108"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/detail_rare.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue109"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/detail_epic.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue10a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/detail_saint.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue10b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "burenchant:gui/detail_supreme.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue10c"
+      ]
+    }
+  ]
+}

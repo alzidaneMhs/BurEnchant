@@ -13,7 +13,9 @@ import io.github.azenenen.burenchant.engine.ContextKey;
 import io.github.azenenen.burenchant.engine.TypeRegistry;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
@@ -36,6 +38,9 @@ public final class Conditions {
     private static final List<Parameter> HEALTH = List.of(
             Parameter.number("value", null, 0, 2048),
             Parameter.choice("unit", "HEALTH", "HEALTH", "PERCENT"));
+
+    /** Names from the definitions, because looking one up in the game is slow. */
+    private static final Map<String, Material> MATERIALS = new ConcurrentHashMap<>();
 
     private final TypeRegistry<ConditionType> registry;
 
@@ -68,6 +73,9 @@ public final class Conditions {
                 health(activation.context().player(), settings) < settings.number("value", activation.level()));
         add("player_health_above", "You have more health", NOTHING, HEALTH, (activation, settings) ->
                 health(activation.context().player(), settings) > settings.number("value", activation.level()));
+        add("experience_level_at_least", "You have this many experience levels", NOTHING,
+                List.of(Parameter.integer("level", null, 1, 10000)), (activation, settings) ->
+                        activation.context().player().getLevel() >= settings.integer("level", activation.level()));
         addState("player_is_sneaking", "Whether you are sneaking", Player::isSneaking);
         addState("player_is_sprinting", "Whether you are sprinting", Player::isSprinting);
         addState("player_is_on_ground", "Whether you stand on the ground", Conditions::isOnGround);
@@ -106,7 +114,7 @@ public final class Conditions {
                         .getOrDefault(EnchantmentId.parse(settings.text("id")), 0)
                         >= settings.integer("level", activation.level()));
         add("block_type_equals", "The block is one of the materials", Set.of(BLOCK),
-                List.of(Parameter.list("materials", null, Conditions::isMaterial)), (activation, settings) ->
+                List.of(Parameter.list("materials", null, Conditions::isBlock)), (activation, settings) ->
                         contains(settings.list("materials"), activation.context().blockData().getMaterial()));
         add("crop_is_mature", "The block is a fully grown crop", Set.of(BLOCK), List.of(), (activation, settings) ->
                 activation.context().blockData() instanceof Ageable crop && crop.getAge() == crop.getMaximumAge());
@@ -132,6 +140,11 @@ public final class Conditions {
         return material != null && !material.name().startsWith("LEGACY_");
     }
 
+    /** A material, or a group of blocks from the game data such as {@code #logs}. */
+    public static boolean isBlock(String name) {
+        return name.startsWith("#") ? NamespacedKey.fromString(name.substring(1)) != null : isMaterial(name);
+    }
+
     private static boolean isEntityType(String name) {
         try {
             EntityType.valueOf(name.toUpperCase(Locale.ROOT));
@@ -152,11 +165,18 @@ public final class Conditions {
 
     public static boolean contains(List<String> names, Material material) {
         for (String name : names) {
-            if (Material.matchMaterial(name) == material) {
+            if (name.startsWith("#") ? isInGroup(name.substring(1), material)
+                    : MATERIALS.computeIfAbsent(name, Material::matchMaterial) == material) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Uses the tag from the game data, so that blocks of newer versions are covered. */
+    private static boolean isInGroup(String name, Material material) {
+        Tag<Material> group = Bukkit.getTag(Tag.REGISTRY_BLOCKS, NamespacedKey.fromString(name), Material.class);
+        return group != null && group.isTagged(material);
     }
 
     @SuppressWarnings("deprecation") // The attribute constant was renamed in 1.21.3; this works everywhere.

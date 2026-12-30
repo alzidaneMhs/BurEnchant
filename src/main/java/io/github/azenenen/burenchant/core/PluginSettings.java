@@ -1,5 +1,6 @@
 package io.github.azenenen.burenchant.core;
 
+import io.github.azenenen.burenchant.pack.PackSettings;
 import java.util.List;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -12,9 +13,11 @@ import org.bukkit.configuration.ConfigurationSection;
  * @param passiveSeconds how often worn items are checked for passive enchantments
  * @param newDays        how long an added enchantment is marked as new
  * @param obtaining      how players find enchantments in the world
+ * @param resourcePack   who gets the resource pack, and from where
  */
 public record PluginSettings(boolean debug, boolean anvil, boolean dragAndDrop, int costPerLevel,
-                             int passiveSeconds, int newDays, ObtainingSettings obtaining) {
+                             int passiveSeconds, int newDays, ObtainingSettings obtaining,
+                             PackSettings resourcePack) {
 
     static final int CONFIG_VERSION = 1;
 
@@ -30,7 +33,8 @@ public record PluginSettings(boolean debug, boolean anvil, boolean dragAndDrop, 
         int passive = root.integer("passive-interval-seconds", 2, 1, 60);
         int newDays = root.integer("new-days", 7, 0, 365);
         ObtainingSettings obtaining = ObtainingSettings.parse(root.section("obtaining"));
+        PackSettings resourcePack = PackSettings.parse(root.section("resource-pack"));
         root.finish();
-        return new PluginSettings(debug, anvil, dragAndDrop, cost, passive, newDays, obtaining);
+        return new PluginSettings(debug, anvil, dragAndDrop, cost, passive, newDays, obtaining, resourcePack);
     }
 }

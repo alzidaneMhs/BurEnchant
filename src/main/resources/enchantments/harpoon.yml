@@ -1,0 +1,40 @@
+schema-version: 1
+id: burenchant:harpoon
+
+display:
+  name: "<dark_aqua>Harpoon"
+  description:
+    - "<gray>Reeling in a mob hurts it and pulls it to you."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: COMMON
+  category: FISHING
+  priority: 0
+
+obtaining:
+  looting: true
+  trading: true
+  enchanting-table: true
+
+targets:
+  groups: [FISHING_RODS]
+
+activation:
+  trigger: entity_reeled
+  chance: 100
+  cooldown:
+    duration-ticks: 20
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: target_is_mob
+
+effects:
+  - type: damage_target
+    amount: {base: 2, per-level: 1}
+  - type: pull_target
+    strength: {base: 0.8, per-level: 0.3}

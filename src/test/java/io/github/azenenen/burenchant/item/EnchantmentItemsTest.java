@@ -14,6 +14,7 @@ import io.github.azenenen.burenchant.custom.DefinitionCodec;
 import io.github.azenenen.burenchant.custom.DefinitionManager;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
 import io.github.azenenen.burenchant.definition.EnchantmentId;
+import io.github.azenenen.burenchant.effect.Corruption;
 import io.github.azenenen.burenchant.effect.Effects;
 import io.github.azenenen.burenchant.engine.ComponentTypes;
 import io.github.azenenen.burenchant.engine.EnchantmentRegistry;
@@ -112,7 +113,7 @@ class EnchantmentItemsTest extends PluginTestBase {
         ComponentTypes types = new ComponentTypes();
         Triggers.register(types.triggers());
         Conditions.register(types.conditions());
-        Effects.register(types.effects());
+        Effects.register(types.effects(), new Corruption());
         EnchantmentRegistry registry = new EnchantmentRegistry();
         issues.addAll(new DefinitionManager(plugin.getDataFolder().toPath(), plugin::getResource,
                 new DefinitionCodec(types), registry).loadInitial());

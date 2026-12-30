@@ -16,5 +16,7 @@ public enum ContextKey {
     /** What happened can be prevented. */
     CANCEL,
     /** The item is about to be lost on death. */
-    ITEM_LOSS
+    ITEM_LOSS,
+    /** The fishing hook that was just cast. */
+    HOOK
 }

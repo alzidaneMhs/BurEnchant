@@ -1,0 +1,45 @@
+schema-version: 1
+id: burenchant:meteor
+
+display:
+  name: "<red>Meteor"
+  description:
+    - "<gray>Sneak and right-click to drop a meteor on monsters."
+
+settings:
+  enabled: true
+  max-level: 3
+  rarity: SUPREME
+  category: MAGIC
+  priority: 0
+
+obtaining:
+  looting: false
+  trading: true
+  enchanting-table: false
+
+targets:
+  groups: [AXES]
+
+activation:
+  trigger: player_interact
+  chance: 100
+  cooldown:
+    duration-ticks: {base: 200, per-level: -20}
+    scope: PLAYER
+  allow-trigger-chain: false
+
+conditions:
+  all:
+    - type: player_is_sneaking
+      expected: true
+
+effects:
+  - type: meteor
+    damage: {base: 5, per-level: 2}
+    burn-ticks: {base: 60, per-level: 20}
+    range: 16
+    radius: 3
+  - type: sound
+    sound: minecraft:entity.generic.explode
+    volume: 0.6

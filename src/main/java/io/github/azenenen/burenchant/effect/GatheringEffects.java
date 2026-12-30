@@ -2,6 +2,7 @@ package io.github.azenenen.burenchant.effect;
 
 import static io.github.azenenen.burenchant.engine.ContextKey.BLOCK;
 import static io.github.azenenen.burenchant.engine.ContextKey.DROPS;
+import static io.github.azenenen.burenchant.engine.ContextKey.HOOK;
 
 import io.github.azenenen.burenchant.condition.Conditions;
 import io.github.azenenen.burenchant.definition.Binding;
@@ -21,14 +22,16 @@ import java.util.Map;
 import java.util.Set;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.TileState;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-/** Effects that break blocks or change drops. */
+/** Effects that break blocks, change drops or help with fishing. */
 final class GatheringEffects {
 
     /** Smelting results. Fixed, so that other plugins' recipes cannot create an item loop. */
@@ -48,7 +51,9 @@ final class GatheringEffects {
             Map.entry(Material.SAND, Material.GLASS),
             Map.entry(Material.RED_SAND, Material.GLASS),
             Map.entry(Material.CLAY_BALL, Material.BRICK),
-            Map.entry(Material.NETHERRACK, Material.NETHER_BRICK));
+            Map.entry(Material.NETHERRACK, Material.NETHER_BRICK),
+            Map.entry(Material.COD, Material.COOKED_COD),
+            Map.entry(Material.SALMON, Material.COOKED_SALMON));
 
     /** Crops that can be replanted, with the item that plants them. */
     private static final Map<Material, Material> SEEDS = Map.of(
@@ -65,11 +70,11 @@ final class GatheringEffects {
     static void register(TypeRegistry<EffectType> registry) {
         add(registry, "vein_mining", "Break connected blocks of the same type", Set.of(BLOCK), true,
                 List.of(Parameter.integer("max-blocks", 16, 1, 128),
-                        Parameter.list("materials", null, Conditions::isMaterial)), GatheringEffects::mineVein);
+                        Parameter.list("materials", null, Conditions::isBlock)), GatheringEffects::mineVein);
         add(registry, "area_mining", "Break the blocks around, as far as the tool can harvest them",
                 Set.of(BLOCK), true,
                 List.of(Parameter.integer("radius", 1, 1, 3), Parameter.integer("max-blocks", 26, 1, 128),
-                        Parameter.list("materials", null, Conditions::isMaterial)), GatheringEffects::mineArea);
+                        Parameter.list("materials", null, Conditions::isBlock)), GatheringEffects::mineArea);
         add(registry, "harvest_area", "Harvest grown crops around, on the same height", Set.of(BLOCK), true,
                 List.of(Parameter.integer("radius", 1, 1, 4)), GatheringEffects::harvestArea);
         add(registry, "replant", "Plant the crop again, using one seed from the drops", Set.of(BLOCK, DROPS), false,
@@ -79,7 +84,7 @@ final class GatheringEffects {
                         name -> SMELTING.containsKey(Material.matchMaterial(name)))), GatheringEffects::smelt);
         add(registry, "telekinesis", "Move drops into your inventory; the rest falls down", Set.of(DROPS), false,
                 List.of(), GatheringEffects::collect);
-        add(registry, "multiply_drops", "Multiply stackable drops; combine with block_type_equals to exclude craftable blocks",
+        add(registry, "multiply_drops", "Multiply stackable drops",
                 Set.of(DROPS), false,
                 List.of(Parameter.integer("multiplier", 2, 2, 5)), GatheringEffects::multiply);
         add(registry, "bonus_item", "Add an item to the drops", Set.of(DROPS), false,
@@ -89,6 +94,12 @@ final class GatheringEffects {
                         settings.integer("amount", activation.level()))));
         add(registry, "attract_items", "Pull nearby dropped items to you", Set.of(), false,
                 List.of(Parameter.number("radius", null, 1, 12)), GatheringEffects::attract);
+        add(registry, "faster_bites", "Fish come to the hook sooner", Set.of(HOOK), false,
+                List.of(Parameter.number("percent", null, 0, 90)), (activation, settings) -> {
+                    FishHook hook = activation.context().hook();
+                    double factor = 1 - settings.number("percent", activation.level()) / 100;
+                    hook.setWaitTime((int) (hook.getMinWaitTime() * factor), (int) (hook.getMaxWaitTime() * factor));
+                });
     }
 
     private static void add(TypeRegistry<EffectType> registry, String id, String description, Set<ContextKey> needs,
@@ -224,8 +235,8 @@ final class GatheringEffects {
     }
 
     /**
-     * Placeable blocks that drop themselves, unstackable equipment and player inventories are left
-     * out, because multiplying those would duplicate items without limit.
+     * Placeable blocks that drop themselves, unstackable equipment, player inventories, the content of
+     * containers and what mobs carry are left out, because multiplying those would duplicate items without limit.
      */
     private static void multiply(Activation activation, Binding settings) {
         TriggerContext context = activation.context();
@@ -234,13 +245,15 @@ final class GatheringEffects {
         }
         int multiplier = settings.integer("multiplier", activation.level());
         Material block = context.blockData() == null ? null : context.blockData().getMaterial();
-        if (block != null && SEEDS.containsKey(block) && !isGrownCrop(context.blockData())) {
+        if (block != null && (SEEDS.containsKey(block) && !isGrownCrop(context.blockData())
+                || context.blockData().createBlockState() instanceof TileState)) {
             return;
         }
         List<ItemStack> extra = new ArrayList<>();
         for (ItemStack drop : context.drops()) {
             boolean selfDrop = drop.getType() == block && !SEEDS.containsKey(block);
-            if (drop.getMaxStackSize() > 1 && !selfDrop) {
+            boolean carried = context.target() != null && CarriedItems.contains(context.target(), drop);
+            if (drop.getMaxStackSize() > 1 && !selfDrop && !carried) {
                 for (int i = 1; i < multiplier; i++) {
                     extra.add(drop.clone());
                 }

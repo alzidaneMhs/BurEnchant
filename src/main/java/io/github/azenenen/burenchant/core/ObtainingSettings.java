@@ -6,7 +6,10 @@ import io.github.azenenen.burenchant.definition.Rarity;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.bukkit.NamespacedKey;
@@ -17,10 +20,13 @@ import org.bukkit.NamespacedKey;
  * @param enabled       sources that are switched on for the whole server
  * @param lootChances   chances for single loot tables; a key ending in {@code *} covers all that start with it
  * @param rarityWeights how often each rarity is chosen compared to the others
+ * @param vanillaRules  whether rarities also decide where the game's own enchantments are found
+ * @param vanilla       rarities of the game's own enchantments by full name; all others are common
  */
 public record ObtainingSettings(Set<ObtainSource> enabled, double lootChance, Map<String, Double> lootChances,
                                 double tradeChance, int minPrice, int maxPrice, double tableChance,
-                                Map<Rarity, Integer> rarityWeights) {
+                                Map<Rarity, Integer> rarityWeights, boolean vanillaRules,
+                                Map<String, Rarity> vanilla) {
 
     private static final String CHESTS = "chests/";
     /** Used when the section is missing, as in a file from before it existed. The same as in the included file. */
@@ -29,11 +35,19 @@ public record ObtainingSettings(Set<ObtainSource> enabled, double lootChance, Ma
             Map.entry("chests/ancient_city", 25.0), Map.entry("chests/bastion_treasure", 25.0),
             Map.entry("chests/woodland_mansion", 20.0), Map.entry("chests/village/*", 3.0),
             Map.entry("chests/spawn_bonus_chest", 0.0), Map.entry("chests/jungle_temple_dispenser", 0.0));
-    private static final int[] DEFAULT_WEIGHTS = {40, 30, 20, 10, 5, 2, 1};
+    private static final int[] DEFAULT_WEIGHTS = {50, 28, 14, 6, 2};
+    private static final Map<Rarity, List<String>> DEFAULT_VANILLA = Map.of(
+            Rarity.RARE, List.of("unbreaking", "fire_aspect", "sweeping_edge", "thorns", "depth_strider",
+                    "frost_walker", "flame", "piercing", "quick_charge", "riptide", "luck_of_the_sea"),
+            Rarity.EPIC, List.of("fortune", "looting", "silk_touch", "soul_speed", "multishot", "channeling",
+                    "breach"),
+            Rarity.SAINT, List.of("infinity", "swift_sneak", "wind_burst"),
+            Rarity.SUPREME, List.of("mending"));
 
     public ObtainingSettings {
         enabled = Set.copyOf(enabled);
         lootChances = Map.copyOf(lootChances);
+        vanilla = Map.copyOf(vanilla);
         rarityWeights = Collections.unmodifiableMap(new EnumMap<>(rarityWeights));
     }
 
@@ -71,9 +85,36 @@ public record ObtainingSettings(Set<ObtainSource> enabled, double lootChance, Ma
             weights.put(rarity, weightReader.integer(rarity.name(), DEFAULT_WEIGHTS[rarity.ordinal()], 0, 1000));
         }
         weightReader.finish();
+
+        TreeReader vanillaReader = root.section("vanilla");
+        boolean vanillaRules = vanillaReader.bool("enabled", true);
+        Map<String, Rarity> vanilla = readVanilla(vanillaReader);
+        vanillaReader.finish();
         root.finish();
         return new ObtainingSettings(enabled, lootChance, lootChances, tradeChance, minPrice, maxPrice, tableChance,
-                weights);
+                weights, vanillaRules, vanilla);
+    }
+
+    private static Map<String, Rarity> readVanilla(TreeReader reader) {
+        Map<String, Rarity> result = new HashMap<>();
+        if (reader.raw("rarities") == null) {
+            DEFAULT_VANILLA.forEach((rarity, names) -> names.forEach(name ->
+                    result.put(NamespacedKey.minecraft(name).toString(), rarity)));
+            return result;
+        }
+        TreeReader rarities = reader.section("rarities");
+        for (Rarity rarity : Rarity.values()) {
+            for (String name : rarities.texts(rarity.name())) {
+                NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT));
+                if (key == null) {
+                    rarities.error(rarity.name(), "'" + name + "' is not the name of an enchantment");
+                } else if (result.put(key.toString(), rarity) != null) {
+                    rarities.error(rarity.name(), "'" + name + "' is listed twice");
+                }
+            }
+        }
+        rarities.finish();
+        return result;
     }
 
     private static TreeReader source(TreeReader root, ObtainSource source, Set<ObtainSource> enabled) {
@@ -84,9 +125,15 @@ public record ObtainingSettings(Set<ObtainSource> enabled, double lootChance, Ma
         return reader;
     }
 
-    /** Whether players can get the enchantment there: both the server and the enchantment have to allow it. */
+    /** The rarity of one of the game's own enchantments, or of one from a data pack. */
+    public Rarity vanillaRarity(NamespacedKey enchantment) {
+        return vanilla.getOrDefault(enchantment.toString(), Rarity.COMMON);
+    }
+
+    /** Whether players can get the enchantment there: the server, its file and its rarity have to allow it. */
     public boolean allows(ObtainSource source, EnchantmentDefinition definition) {
         return enabled.contains(source) && definition.enabled() && definition.sources().contains(source)
+                && definition.rarity().sources().contains(source)
                 && rarityWeights.get(definition.rarity()) > 0;
     }
 

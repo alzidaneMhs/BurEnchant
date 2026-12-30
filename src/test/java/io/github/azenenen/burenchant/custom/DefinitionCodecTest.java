@@ -10,6 +10,7 @@ import io.github.azenenen.burenchant.core.ConfigIssue;
 import io.github.azenenen.burenchant.core.ConfigurationService;
 import io.github.azenenen.burenchant.core.TreeReader;
 import io.github.azenenen.burenchant.definition.EnchantmentDefinition;
+import io.github.azenenen.burenchant.effect.Corruption;
 import io.github.azenenen.burenchant.effect.Effects;
 import io.github.azenenen.burenchant.engine.ComponentTypes;
 import io.github.azenenen.burenchant.engine.EnchantmentRegistry;
@@ -63,7 +64,7 @@ class DefinitionCodecTest {
         ComponentTypes types = new ComponentTypes();
         Triggers.register(types.triggers());
         Conditions.register(types.conditions());
-        Effects.register(types.effects());
+        Effects.register(types.effects(), new Corruption());
         codec = new DefinitionCodec(types);
         manager = new DefinitionManager(Path.of("unused"), name -> null, codec, new EnchantmentRegistry());
     }
@@ -103,8 +104,8 @@ class DefinitionCodecTest {
     }
 
     @Test
-    void thereAreFortyBuiltins() throws IOException {
-        assertEquals(40, builtins().distinct().count());
+    void allBuiltinsAreListed() throws IOException {
+        assertEquals(57, builtins().distinct().count());
     }
 
     @Test

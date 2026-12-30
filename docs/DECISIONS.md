@@ -26,8 +26,8 @@ Java 25, so a newer one is pinned for the tests.
 ## Catalog gaps, as filled
 
 - `passive_tick` trigger for Swift, Night Vision, Aquatic and periodic Regeneration.
-- `fatal_damage` trigger and a death-preventing effect for Phoenix.
-- New effects for Reflect, Iron Will, Soulbound, Void Walker, Magnetism, Harvester and Replant.
+- `fatal_damage` trigger and a death-preventing effect. No included enchantment uses them anymore.
+- New effects for Reflect, Iron Will, Magnetism, Harvester and Replant.
 - `ITEM` cooldowns need a unique item ID in the item's persistent data.
 - Built-in enchantments are YAML files that administrators may edit, but not through the GUI editor.
 
@@ -45,4 +45,12 @@ Java 25, so a newer one is pinned for the tests.
 - Effects of one enchantment do not activate others unless those set `allow-trigger-chain`; at most 3 levels deep.
 - Enchantments are found in chest loot, librarian trades and the enchanting table. Every source can be switched
   off for the server and for a single enchantment. The first draft of version 1 had only `/be give` and the menu.
+- Soulbound, Void Walker, Phoenix and Frost Nova were removed: keeping items after death is unfair to others, and
+  the other three are abilities of the plugin BurPath. Their files are moved to `backups/`. New enchantments should not copy a BurPath ability.
+- An item can only have one Supreme enchantment, because they are the strongest ones. Vanilla enchantments such as
+  Mending do not count, so that they still work together with everything.
+- Books are told apart by custom model data, because it works in every supported version and changes nothing for
+  players without the resource pack.
+- The five rarities are fixed, and so are the places where each is found. Which vanilla enchantment has which rarity
+  is a setting.
 - They are not registered as vanilla enchantments, which would need a server restart for every change.

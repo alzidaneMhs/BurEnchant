@@ -1,16 +1,16 @@
 schema-version: 1
-id: burenchant:void_walker
+id: burenchant:weightless
 
 display:
-  name: "<light_purple>Void Walker"
+  name: "<white>Weightless"
   description:
-    - "<gray>Sneak in the air to blink forward."
+    - "<gray>Sneak in the air to float down slowly."
 
 settings:
   enabled: true
   max-level: 3
-  rarity: MYTHIC
-  category: SPECIAL
+  rarity: EPIC
+  category: MAGIC
   priority: 0
 
 obtaining:
@@ -19,13 +19,13 @@ obtaining:
   enchanting-table: true
 
 targets:
-  groups: [BOOTS]
+  groups: [LEGGINGS]
 
 activation:
   trigger: player_sneak
   chance: 100
   cooldown:
-    duration-ticks: {base: 200, per-level: -40}
+    duration-ticks: {base: 300, per-level: -60}
     scope: PLAYER
   allow-trigger-chain: false
 
@@ -35,8 +35,8 @@ conditions:
       expected: false
 
 effects:
-  - type: teleport_forward
-    distance: {base: 4, per-level: 2}
-  - type: sound
-    sound: minecraft:entity.enderman.teleport
-    volume: 0.6
+  - type: slow_falling
+    duration-ticks: {base: 60, per-level: 40}
+  - type: particle
+    particle: CLOUD
+    count: 15

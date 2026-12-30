@@ -1,16 +1,16 @@
 schema-version: 1
-id: burenchant:soulbound
+id: burenchant:quick_bite
 
 display:
-  name: "<light_purple>Soulbound"
+  name: "<aqua>Quick Bite"
   description:
-    - "<gray>Keep this item when you die."
+    - "<gray>Fish bite sooner."
 
 settings:
   enabled: true
-  max-level: 1
-  rarity: MYTHIC
-  category: SPECIAL
+  max-level: 3
+  rarity: COMMON
+  category: FISHING
   priority: 0
 
 obtaining:
@@ -19,10 +19,10 @@ obtaining:
   enchanting-table: true
 
 targets:
-  groups: [ALL_DAMAGEABLE_ITEMS]
+  groups: [FISHING_RODS]
 
 activation:
-  trigger: item_death_drop
+  trigger: fishing_cast
   chance: 100
   cooldown:
     duration-ticks: 0
@@ -30,4 +30,5 @@ activation:
   allow-trigger-chain: false
 
 effects:
-  - type: keep_item
+  - type: faster_bites
+    percent: {base: 15, per-level: 10}

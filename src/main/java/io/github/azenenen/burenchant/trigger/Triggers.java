@@ -6,6 +6,7 @@ import static io.github.azenenen.burenchant.engine.ContextKey.DAMAGE;
 import static io.github.azenenen.burenchant.engine.ContextKey.DROPS;
 import static io.github.azenenen.burenchant.engine.ContextKey.DURABILITY;
 import static io.github.azenenen.burenchant.engine.ContextKey.EXPERIENCE;
+import static io.github.azenenen.burenchant.engine.ContextKey.HOOK;
 import static io.github.azenenen.burenchant.engine.ContextKey.ITEM_LOSS;
 import static io.github.azenenen.burenchant.engine.ContextKey.TARGET;
 
@@ -47,6 +48,9 @@ public final class Triggers {
     static final String ITEM_DURABILITY_CHANGE = "item_durability_change";
     static final String ITEM_PICKUP = "item_pickup";
     static final String ITEM_DEATH_DROP = "item_death_drop";
+    static final String FISHING_CAST = "fishing_cast";
+    static final String FISH_CAUGHT = "fish_caught";
+    static final String ENTITY_REELED = "entity_reeled";
     static final String PASSIVE_TICK = "passive_tick";
 
     private static final List<EquipmentSlot> HAND = List.of(EquipmentSlot.HAND);
@@ -70,8 +74,8 @@ public final class Triggers {
         add(registry, PLAYER_BURN, "You take fire or lava damage", ARMOR, DAMAGE);
         add(registry, PLAYER_FREEZE, "You take freezing damage", ARMOR, DAMAGE);
         add(registry, FATAL_DAMAGE, "You take damage that would kill you", WORN, TARGET, DAMAGE, CANCEL);
-        add(registry, PROJECTILE_LAUNCH, "You launch a projectile", HAND);
-        add(registry, PROJECTILE_HIT, "Your projectile hits; uses the item you hold at that moment", HAND, TARGET);
+        add(registry, PROJECTILE_LAUNCH, "You launch a projectile with the item", HAND);
+        add(registry, PROJECTILE_HIT, "A projectile from the item hits", HAND, TARGET);
         add(registry, BLOCK_BREAK, "You break a block", HAND, BLOCK, EXPERIENCE);
         add(registry, BLOCK_DROPS, "A block you broke drops items", HAND, BLOCK, DROPS);
         add(registry, BLOCK_PLACE, "You place a block", HAND, BLOCK);
@@ -90,6 +94,9 @@ public final class Triggers {
         add(registry, ITEM_DURABILITY_CHANGE, "The item loses durability", FROM_EVENT, DURABILITY);
         add(registry, ITEM_PICKUP, "You pick up an item while holding this one", HAND);
         add(registry, ITEM_DEATH_DROP, "The item is about to drop because you died", FROM_EVENT, ITEM_LOSS);
+        add(registry, FISHING_CAST, "You cast the fishing rod", FROM_EVENT, HOOK);
+        add(registry, FISH_CAUGHT, "You catch something while fishing", FROM_EVENT, DROPS, EXPERIENCE);
+        add(registry, ENTITY_REELED, "You reel in a living entity with the fishing rod", FROM_EVENT, TARGET);
         add(registry, PASSIVE_TICK, "Repeats while the item is worn or held", ALL);
     }
 

@@ -41,7 +41,7 @@ class BurEnchantPluginTest extends PluginTestBase {
         assertTrue(Files.exists(file("config.yml")));
         assertTrue(Files.exists(file("messages.yml")));
         assertTrue(Files.exists(file("enchantments/builtin/inferno.yml")));
-        assertEquals(40, api().enchantments().size());
+        assertEquals(57, api().enchantments().size());
         server.getPluginManager().disablePlugin(plugin);
         assertFalse(plugin.isEnabled());
     }
@@ -63,7 +63,7 @@ class BurEnchantPluginTest extends PluginTestBase {
                 "import x.yml", "debug")) {
             assertTrue(run("be " + command).contains("You do not have permission"), command);
         }
-        assertEquals(List.of("help", "menu", "list", "info"), server.getCommandTabComplete(player, "be "));
+        assertEquals(List.of("help", "menu", "list", "info", "rarities"), server.getCommandTabComplete(player, "be "));
     }
 
     @Test
@@ -78,7 +78,7 @@ class BurEnchantPluginTest extends PluginTestBase {
         assertTrue(run("be apply inferno 9").contains("from 1 to 5"));
         assertTrue(run("be apply swift").contains("does not fit"));
         assertTrue(run("be apply inferno 2").contains("Applied Inferno"));
-        assertTrue(run("be apply frostbite").contains("conflicts with burenchant:inferno"));
+        assertTrue(run("be apply frostbite").contains("conflicts with Inferno"));
         assertTrue(run("be remove inferno").contains("Removed Inferno"));
         assertTrue(run("be remove inferno").contains("does not have"));
         assertTrue(run("be give Nobody inferno").contains("Player not found"));
@@ -90,7 +90,7 @@ class BurEnchantPluginTest extends PluginTestBase {
     void reloadIsAllOrNothing() throws IOException {
         player.setOp(true);
         Files.writeString(file("enchantments/custom/a.yml"), CUSTOM);
-        assertTrue(run("be reload").contains("Reloaded. 41 enchantments"));
+        assertTrue(run("be reload").contains("Reloaded. 58 enchantments"));
         assertTrue(isLoaded("t:custom"));
 
         // A broken definition also holds back a valid change to the messages.

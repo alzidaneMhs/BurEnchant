@@ -36,3 +36,4 @@ effects:
 
 conflicts:
   - burenchant:berserker
+  - burenchant:life_drain
